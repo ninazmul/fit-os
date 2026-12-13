@@ -24,9 +24,9 @@ import DeferredMount from "@/components/shared/DeferredMount";
 import SectionSkeleton from "@/components/shared/SectionSkeleton";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useI18n } from "@/components/shared/I18nProvider";
+import YouTubePlaylistSection from "@/components/shared/YouTubePlaylistSection";
 import Health3DVisuals from "./Health3DVisuals";
 import LandingLoader from "./LandingLoader";
-import LandingVideo from "./LandingVideo";
 import SupportWhatsApp from "./SupportWhatsApp";
 import { cn } from "@/lib/utils";
 import {
@@ -35,6 +35,7 @@ import {
   APP_TAGLINE,
   APP_LOGO,
   APP_LOGO_ALT,
+  YOUTUBE_PLAYLIST_URL,
 } from "@/lib/constants";
 
 /**
@@ -105,28 +106,6 @@ const navLinks = [
   { href: "/about", labelKey: "landing.nav.about" },
 ];
 
-// 9:16 portrait ad clips placed in public/assets/videos
-const adVideos = [
-  {
-    src: "/assets/videos/NutriBD_promo_9x16.mp4",
-    titleKey: "landing.videos.promo.title",
-    descKey: "landing.videos.promo.desc",
-    tilt: "lg:[transform:rotateY(7deg)]",
-  },
-  {
-    src: "/assets/videos/NutriBD_pills_9x16.mp4",
-    titleKey: "landing.videos.pills.title",
-    descKey: "landing.videos.pills.desc",
-    tilt: "lg:[transform:rotateY(-7deg)]",
-  },
-  {
-    src: "/assets/videos/NutriBD_rice_9x16.mp4",
-    titleKey: "landing.videos.rice.title",
-    descKey: "landing.videos.rice.desc",
-    tilt: "lg:[transform:rotateY(7deg)]",
-  },
-];
-
 // In-page shortcuts into the calculator tabs rendered further down the page
 const calculatorShortcuts = [
   { id: "bmi", labelKey: "calculator.tab.bmi" },
@@ -184,15 +163,20 @@ export default function LandingShell() {
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-xl px-3 py-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-            >
-              {t(link.labelKey)}
-            </Link>
-          ))}
+          {navLinks
+            .filter(
+              (link) =>
+                link.href !== "#videos" || Boolean(YOUTUBE_PLAYLIST_URL.trim()),
+            )
+            .map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-xl px-3 py-2 text-xs font-bold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              >
+                {t(link.labelKey)}
+              </Link>
+            ))}
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -367,42 +351,11 @@ export default function LandingShell() {
         </Reveal>
       </section>
 
-      {/* ── 9:16 ad videos ───────────────────────────────────────── */}
-      <section id="videos" className="mb-14 scroll-mt-24 sm:mb-20">
-        <Reveal className="mx-auto mb-8 max-w-2xl text-center">
-          <h2 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
-            {t("landing.videos.title")}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            {t("landing.videos.subtitle")}
-          </p>
-        </Reveal>
-
-        <div className="mx-auto grid max-w-lg grid-cols-2 gap-4 sm:max-w-3xl sm:grid-cols-3 sm:gap-6 lg:max-w-4xl lg:gap-8">
-          {adVideos.map((video, index) => (
-            <Reveal key={video.src} delay={index * 0.1}>
-              <div className="space-y-3">
-                <div className="tilt-scene">
-                  <div
-                    className={cn(
-                      "tilt-card relative aspect-[9/16] overflow-hidden rounded-[2rem] border border-border/60 bg-black shadow-2xl shadow-black/20 transition-transform",
-                      video.tilt,
-                    )}
-                  >
-                    <LandingVideo src={video.src} label={t(video.titleKey)} />
-                  </div>
-                </div>
-                <div className="text-center">
-                  <p className="text-xs font-black text-foreground">{t(video.titleKey)}</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    {t(video.descKey)}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
+      {YOUTUBE_PLAYLIST_URL.trim() && (
+        <div className="mb-14 sm:mb-20">
+          <YouTubePlaylistSection />
         </div>
-      </section>
+      )}
 
       {/* ── Calculators ──────────────────────────────────────────── */}
       <section className="mb-14 scroll-mt-24 sm:mb-20">

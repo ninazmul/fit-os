@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SupportWhatsApp from "@/components/landing/SupportWhatsApp";
+import YouTubePlaylistSection from "@/components/shared/YouTubePlaylistSection";
 import { useI18n } from "@/components/shared/I18nProvider";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
@@ -243,6 +244,8 @@ export default function AboutPage() {
           })}
         </div>
       </div>
+
+      <YouTubePlaylistSection />
 
       {/* About The Creator Card */}
       <div className="glass-card p-6 rounded-3xl border border-border/50 space-y-4">

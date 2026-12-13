@@ -51,19 +51,12 @@ export const landingEn: Record<string, string> = {
   "landing.ctaCreate": "Create Free Account",
   "landing.ctaExplore": "Explore Calculators",
 
-  // Ad video showcase (9:16)
+  // YouTube playlist showcase
   "landing.videos.title": "See NutriBD in Action",
   "landing.videos.subtitle":
     "Short clips showing how NutriBD turns everyday food and habits into accurate calories, macros and progress.",
-  "landing.videos.promo.title": "Your all-in-one tracker",
-  "landing.videos.promo.desc":
-    "Log meals, workouts, weight and sleep — and let AI handle the maths.",
-  "landing.videos.pills.title": "AI food & product insights",
-  "landing.videos.pills.desc":
-    "Describe any meal or packaged item and get verified nutrition in seconds.",
-  "landing.videos.rice.title": "Real Bangladeshi home meals",
-  "landing.videos.rice.desc":
-    "Rice, fish, dal and bhaji — see how NutriBD turns everyday home cooking into accurate calories.",
+  "landing.videos.invalidPlaylist":
+    "The playlist link is invalid. Add a full YouTube playlist URL in lib/constants.ts.",
 
   // Personal 1-on-1 WhatsApp coaching
   "support.buttonAria": "Open personal coaching on WhatsApp",
@@ -150,19 +143,12 @@ export const landingBn: Record<string, string> = {
   "landing.ctaCreate": "ফ্রি অ্যাকাউন্ট খুলুন",
   "landing.ctaExplore": "ক্যালকুলেটর দেখুন",
 
-  // Ad video showcase (9:16)
+  // YouTube playlist showcase
   "landing.videos.title": "NutriBD চলতে দেখুন",
   "landing.videos.subtitle":
     "ছোট ভিডিওতে দেখুন কীভাবে NutriBD আপনার দৈনন্দিন খাবার ও অভ্যাসকে নির্ভুল ক্যালরি, ম্যাক্রো ও অগ্রগতিতে বদলে দেয়।",
-  "landing.videos.promo.title": "সব-ইন-ওয়ান ট্র্যাকার",
-  "landing.videos.promo.desc":
-    "খাবার, ওয়ার্কআউট, ওজন ও ঘুম লগ করুন — হিসাবের কাজ এআই করে দেবে।",
-  "landing.videos.pills.title": "এআই খাবার ও পণ্যের ইনসাইট",
-  "landing.videos.pills.desc":
-    "যেকোনো খাবার বা প্যাকেটজাত পণ্যের বর্ণনা দিন, সেকেন্ডেই যাচাই করা পুষ্টি পান।",
-  "landing.videos.rice.title": "ঘরের রান্না, নিখুঁত হিসাব",
-  "landing.videos.rice.desc":
-    "ভাত, মাছ, ডাল আর ভাজি — ঘরের সাধারণ রান্নাকে NutriBD কীভাবে সঠিক ক্যালরিতে বদলে দেয় দেখুন।",
+  "landing.videos.invalidPlaylist":
+    "প্লেলিস্ট লিংকটি সঠিক নয়। lib/constants.ts-এ সম্পূর্ণ YouTube প্লেলিস্ট URL যোগ করুন।",
 
   // Personal 1-on-1 WhatsApp coaching
   "support.buttonAria": "হোয়াটসঅ্যাপে ব্যক্তিগত কোচিং শুরু করুন",

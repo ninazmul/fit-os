@@ -50,3 +50,6 @@ export const APP_AUTHOR_URL = APP_CONFIG.author.url;
 export const APP_SITE_URL = APP_CONFIG.links.siteUrl;
 export const APP_LOGO = APP_CONFIG.assets.logo;
 export const APP_LOGO_ALT = APP_CONFIG.assets.logoAlt;
+
+// Set a public or unlisted YouTube playlist URL to show it on the landing and About pages.
+export const YOUTUBE_PLAYLIST_URL = "https://youtube.com/playlist?list=PLWMD2ie_lO0I&si=fdvJyLlqEEk6sMBb";
