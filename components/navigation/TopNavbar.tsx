@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useI18n } from "@/components/shared/I18nProvider";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { format } from "date-fns";
 import { bn as bnLocale } from "date-fns/locale";
 import { Menu } from "lucide-react";
@@ -20,7 +20,6 @@ const NavigationSheet = dynamic(
 );
 
 export default function TopNavbar() {
-  const router = useRouter();
   const { t, locale } = useI18n();
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [navigationMounted, setNavigationMounted] = useState(false);
@@ -56,9 +55,9 @@ export default function TopNavbar() {
               </Button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => router.push("/")}
+            <Link
+              href="/"
+              prefetch={true}
               className="flex items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-accent md:hidden"
               aria-label={t("a11y.goToDashboard")}
             >
@@ -74,7 +73,7 @@ export default function TopNavbar() {
               <span className="truncate text-base font-black tracking-tight font-heading">
                 {APP_NAME}
               </span>
-            </button>
+            </Link>
 
             {/* Desktop greeting */}
             <div className="hidden md:block">

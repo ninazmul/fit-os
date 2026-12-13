@@ -3,7 +3,8 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { X, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,6 @@ export default function NavigationSheet({
   onOpenChange,
 }: NavigationSheetProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const { t } = useI18n();
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideMounted, setGuideMounted] = useState(false);
@@ -52,11 +52,6 @@ export default function NavigationSheet({
   const handleGuideOpenChange = (open: boolean) => {
     if (open) setGuideMounted(true);
     setGuideOpen(open);
-  };
-
-  const handleNavigate = (href: string) => {
-    onOpenChange(false);
-    router.push(href);
   };
 
   return (
@@ -120,10 +115,11 @@ export default function NavigationSheet({
                       const isActive = isNavItemActive(pathname, item.href);
 
                       return (
-                        <button
+                        <Link
                           key={item.href}
-                          type="button"
-                          onClick={() => handleNavigate(item.href)}
+                          href={item.href}
+                          prefetch={true}
+                          onClick={() => onOpenChange(false)}
                           className={cn(
                             "relative flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition-all",
                             isActive
@@ -149,7 +145,7 @@ export default function NavigationSheet({
                             )}
                           />
                           <span>{t(item.labelKey)}</span>
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>

@@ -56,6 +56,7 @@ export default function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={cn(
                   "flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-colors relative min-w-[50px]",
                   isActive
@@ -96,6 +97,7 @@ export default function BottomNav() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 className={cn(
                   "flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-colors relative min-w-[50px]",
                   isActive
