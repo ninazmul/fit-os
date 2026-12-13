@@ -47,6 +47,12 @@ export default function NavigationSheet({
   const router = useRouter();
   const { t } = useI18n();
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideMounted, setGuideMounted] = useState(false);
+
+  const handleGuideOpenChange = (open: boolean) => {
+    if (open) setGuideMounted(true);
+    setGuideOpen(open);
+  };
 
   const handleNavigate = (href: string) => {
     onOpenChange(false);
@@ -162,7 +168,7 @@ export default function NavigationSheet({
                 type="button"
                 onClick={() => {
                   onOpenChange(false);
-                  setGuideOpen(true);
+                  handleGuideOpenChange(true);
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-all border border-border/60 hover:border-primary/40 group shadow-2xs"
               >
@@ -198,7 +204,12 @@ export default function NavigationSheet({
         </SheetContent>
       </Sheet>
 
-      <DietUserGuideModal open={guideOpen} onOpenChange={setGuideOpen} />
+      {guideMounted && (
+        <DietUserGuideModal
+          open={guideOpen}
+          onOpenChange={handleGuideOpenChange}
+        />
+      )}
     </>
   );
 }

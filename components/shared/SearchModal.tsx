@@ -80,6 +80,7 @@ export default function SearchModal({
   const [foods, setFoods] = useState<IFood[]>([]);
   const [loading, setLoading] = useState(false);
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  const [barcodeMounted, setBarcodeMounted] = useState(false);
   const [mealSlot, setMealSlot] = useState<MealType>(
     defaultMealSlot || "lunch",
   );
@@ -88,6 +89,10 @@ export default function SearchModal({
   const { t } = useI18n();
 
   const activeDate = dateStr || getLocalDateString();
+  const handleBarcodeOpenChange = (open: boolean) => {
+    if (open) setBarcodeMounted(true);
+    setBarcodeOpen(open);
+  };
 
   useEffect(() => {
     if (!open) {
@@ -112,24 +117,32 @@ export default function SearchModal({
 
   useEffect(() => {
     if (!open) return;
+    let active = true;
     const fetchResults = async () => {
       setLoading(true);
       try {
         if (!query.trim() && activeCategory === "all") {
-          setFoods(defaultFoods.slice(0, 30) as unknown as IFood[]);
+          if (active) {
+            setFoods(defaultFoods.slice(0, 30) as unknown as IFood[]);
+          }
         } else {
           const results = await getFoods(query, activeCategory);
-          setFoods(results);
+          if (active) setFoods(results);
         }
-      } catch {
-        console.error("Search failed");
+      } catch (error) {
+        if (active) console.error("Search failed:", error);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
-    const timer = setTimeout(fetchResults, 250);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      void fetchResults();
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [query, activeCategory, open]);
 
   const handleQuickLog = async (food: IFood, foodKey: string) => {
@@ -166,16 +179,18 @@ export default function SearchModal({
 
   return (
     <>
-      <BarcodeScanner
-        open={barcodeOpen}
-        onOpenChange={setBarcodeOpen}
-        dateStr={activeDate}
-        defaultMealType={mealSlot}
-        onLogged={async () => {
-          notifyDataUpdated("meal");
-          await onCompleted?.();
-        }}
-      />
+      {barcodeMounted && (
+        <BarcodeScanner
+          open={barcodeOpen}
+          onOpenChange={handleBarcodeOpenChange}
+          dateStr={activeDate}
+          defaultMealType={mealSlot}
+          onLogged={async () => {
+            notifyDataUpdated("meal");
+            await onCompleted?.();
+          }}
+        />
+      )}
 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="w-[95vw] sm:max-w-xl rounded-3xl p-4 sm:p-5 gap-3 max-h-[90vh] overflow-y-auto overflow-x-hidden no-scrollbar">
@@ -187,7 +202,7 @@ export default function SearchModal({
               </span>
               <button
                 type="button"
-                onClick={() => setBarcodeOpen(true)}
+                onClick={() => handleBarcodeOpenChange(true)}
                 className="text-xs font-semibold text-primary flex items-center gap-1 hover:underline"
               >
                 <ScanBarcode className="w-3.5 h-3.5" />{" "}

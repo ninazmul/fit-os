@@ -206,6 +206,7 @@ export default function DietPage() {
 
   // Barcode modal state
   const [barcodeOpen, setBarcodeOpen] = useState(false);
+  const [barcodeMounted, setBarcodeMounted] = useState(false);
 
   // Save template modal state
   const [saveTemplateModalOpen, setSaveTemplateModalOpen] = useState(false);
@@ -247,6 +248,16 @@ export default function DietPage() {
 
   // Complete User guide modal state
   const [userGuideOpen, setUserGuideOpen] = useState(false);
+  const [userGuideMounted, setUserGuideMounted] = useState(false);
+
+  const handleBarcodeOpenChange = (open: boolean) => {
+    if (open) setBarcodeMounted(true);
+    setBarcodeOpen(open);
+  };
+  const handleUserGuideOpenChange = (open: boolean) => {
+    if (open) setUserGuideMounted(true);
+    setUserGuideOpen(open);
+  };
 
   const dateStr = format(selectedDate, "yyyy-MM-dd");
 
@@ -282,15 +293,23 @@ export default function DietPage() {
   // Load foods catalog when search query or category changes
   useEffect(() => {
     if (!addModalOpen) return;
+    let active = true;
     const fetchCatalog = async () => {
       try {
         const foods = await getFoods(searchQuery, selectedCategory);
-        setFoodCatalog(foods);
+        if (active) setFoodCatalog(foods);
       } catch (err) {
-        console.error("Error loading foods:", err);
+        if (active) console.error("Error loading foods:", err);
       }
     };
-    fetchCatalog();
+
+    const timer = setTimeout(() => {
+      void fetchCatalog();
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [addModalOpen, searchQuery, selectedCategory]);
 
   // When food is selected, initialize portion grams
@@ -613,32 +632,36 @@ export default function DietPage() {
 
   return (
     <div className="space-y-6">
-      <BarcodeScanner
-        open={barcodeOpen}
-        onOpenChange={setBarcodeOpen}
-        dateStr={dateStr}
-        onLogged={fetchData}
-        onCustomFoodSaved={async () => {
-          fetchData();
-          try {
-            const foods = await getFoods(searchQuery, selectedCategory);
-            setFoodCatalog(foods);
-          } catch (err) {
-            console.error("Error refreshing catalog after barcode scan:", err);
-          }
-        }}
-      />
+      {barcodeMounted && (
+        <BarcodeScanner
+          open={barcodeOpen}
+          onOpenChange={handleBarcodeOpenChange}
+          dateStr={dateStr}
+          onLogged={fetchData}
+          onCustomFoodSaved={async () => {
+            fetchData();
+            try {
+              const foods = await getFoods(searchQuery, selectedCategory);
+              setFoodCatalog(foods);
+            } catch (err) {
+              console.error("Error refreshing catalog after barcode scan:", err);
+            }
+          }}
+        />
+      )}
 
       {/* User Guide Modal */}
-      <DietUserGuideModal
-        open={userGuideOpen}
-        onOpenChange={setUserGuideOpen}
-        onSelectSamplePrompt={(prompt) => {
-          setAiForm({ ...emptyAIForm(), description: prompt });
-          setCustomTab("ai");
-          setCustomFoodModalOpen(true);
-        }}
-      />
+      {userGuideMounted && (
+        <DietUserGuideModal
+          open={userGuideOpen}
+          onOpenChange={handleUserGuideOpenChange}
+          onSelectSamplePrompt={(prompt) => {
+            setAiForm({ ...emptyAIForm(), description: prompt });
+            setCustomTab("ai");
+            setCustomFoodModalOpen(true);
+          }}
+        />
+      )}
 
       {/* Date Navigation & Title */}
       <PageHeader
@@ -648,7 +671,7 @@ export default function DietPage() {
         actions={
           <button
             type="button"
-            onClick={() => setUserGuideOpen(true)}
+            onClick={() => handleUserGuideOpenChange(true)}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-xs font-semibold border border-primary/20 shrink-0 shadow-2xs min-h-[2rem]"
             title={t("diet.guide.open")}
           >
@@ -825,7 +848,7 @@ export default function DietPage() {
         {/* Barcode Scanner Button */}
         <Button
           variant="outline"
-          onClick={() => setBarcodeOpen(true)}
+          onClick={() => handleBarcodeOpenChange(true)}
           className="w-full rounded-2xl border-dashed border-2 border-primary/30 hover:bg-primary/5 text-primary font-bold gap-2"
         >
           <ScanBarcode className="w-4 h-4" />

@@ -7,7 +7,6 @@ import SupportWhatsApp from "@/components/landing/SupportWhatsApp";
 import { Toaster } from "react-hot-toast";
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { seedFoods } from "@/lib/actions/food.actions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +17,6 @@ export default async function NutriBDLayout({
 }) {
   const user = await currentUser();
   if (!user) redirect("/welcome");
-
-  try {
-    await seedFoods();
-  } catch (err) {
-    console.error("Auto seed error:", err);
-  }
 
   return (
     <div className="min-h-screen flex bg-background text-foreground">

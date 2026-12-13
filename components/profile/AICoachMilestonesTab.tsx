@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
   Brain,
   Sparkles,
@@ -38,6 +39,7 @@ export default function AICoachMilestonesTab({
   compact = false,
 }: AICoachMilestonesTabProps) {
   const { t, locale } = useI18n();
+  const assessmentRequested = useRef(false);
   const isBn = locale === "bn";
   const macros = data?.macros;
   const localizedCoachCopy = useDynamicTranslation(
@@ -48,6 +50,21 @@ export default function AICoachMilestonesTab({
         }
       : null,
   );
+
+  useEffect(() => {
+    if (
+      !compact ||
+      !data ||
+      aiAssessment ||
+      aiAssessmentLoading ||
+      assessmentRequested.current
+    ) {
+      return;
+    }
+
+    assessmentRequested.current = true;
+    void onRefreshAIAssessment();
+  }, [aiAssessment, aiAssessmentLoading, compact, data, onRefreshAIAssessment]);
 
   if (compact) {
     return (

@@ -41,6 +41,21 @@ export async function getDashboardData(dateStr?: string) {
   }).lean()) as IUserProfile | null;
   if (!profile) return { needsOnboarding: true };
 
+  const today = dateStr || getLocalDateString();
+  const selectedDayOfWeek = new Date(`${today}T12:00:00`).getDay();
+  const todayDataPromise = Promise.all([
+    MealLog.find({ clerkId: user.id, date: today }).lean(),
+    WeightLog.findOne({ clerkId: user.id, date: today }).lean(),
+    WaterLog.findOne({ clerkId: user.id, date: today }).lean(),
+    WorkoutLog.find({ clerkId: user.id, date: today }).lean(),
+    SleepLog.findOne({ clerkId: user.id, date: today }).lean(),
+    getRecentFoods(10),
+    WorkoutPlan.findOne(
+      { clerkId: user.id, "days.dayOfWeek": selectedDayOfWeek },
+      { "days.$": 1 },
+    ).lean(),
+  ]);
+
   const isCustom = profile.useCustomMacros === true;
   let targetCalories = profile.dailyCaloriesGoal;
   let targetProtein = profile.dailyProteinGoal;
@@ -49,68 +64,60 @@ export async function getDashboardData(dateStr?: string) {
   let targetFiber = profile.dailyFiberGoal;
   let targetWater = profile.waterGoalMl;
 
-  if (!isCustom) {
-    // Use latest weight log (same as diet page's getProfileNutritionTargets)
-    // so both pages always compute identical calorie targets.
-    const latestWeightDoc = await WeightLog.findOne({ clerkId: user.id })
-      .sort({ date: -1 })
-      .lean() as { weight: number } | null;
-    const currentWeight = latestWeightDoc?.weight || profile.currentWeight;
+  const nutritionTargetsPromise = (async () => {
+    if (!isCustom) {
+      // Use latest weight log (same as diet page's getProfileNutritionTargets)
+      // so both pages always compute identical calorie targets.
+      const latestWeightDoc = await WeightLog.findOne({ clerkId: user.id })
+        .sort({ date: -1 })
+        .lean() as { weight: number } | null;
+      const currentWeight = latestWeightDoc?.weight || profile.currentWeight;
 
-    const recommended = await calculateRecommendedMacros({
-      gender: profile.gender as Gender,
-      age: profile.age,
-      height: profile.height,
-      currentWeight,
-      targetWeight: profile.targetWeight,
-      activityLevel: profile.activityLevel as ActivityLevel,
-      goal: profile.goal as PrimaryGoal,
-    });
+      const recommended = await calculateRecommendedMacros({
+        gender: profile.gender as Gender,
+        age: profile.age,
+        height: profile.height,
+        currentWeight,
+        targetWeight: profile.targetWeight,
+        activityLevel: profile.activityLevel as ActivityLevel,
+        goal: profile.goal as PrimaryGoal,
+      });
 
-    targetCalories = recommended.dailyCaloriesGoal;
-    targetProtein = recommended.dailyProteinGoal;
-    targetFat = recommended.dailyFatGoal;
-    targetCarb = recommended.dailyCarbGoal;
-    targetFiber = recommended.dailyFiberGoal;
-    targetWater = recommended.waterGoalMl;
+      targetCalories = recommended.dailyCaloriesGoal;
+      targetProtein = recommended.dailyProteinGoal;
+      targetFat = recommended.dailyFatGoal;
+      targetCarb = recommended.dailyCarbGoal;
+      targetFiber = recommended.dailyFiberGoal;
+      targetWater = recommended.waterGoalMl;
 
-    if (
-      profile.dailyCaloriesGoal !== recommended.dailyCaloriesGoal ||
-      profile.dailyProteinGoal !== recommended.dailyProteinGoal
-    ) {
-      await UserProfile.updateOne(
-        { clerkId: user.id },
-        {
-          $set: {
-            dailyCaloriesGoal: recommended.dailyCaloriesGoal,
-            dailyProteinGoal: recommended.dailyProteinGoal,
-            dailyFatGoal: recommended.dailyFatGoal,
-            dailyCarbGoal: recommended.dailyCarbGoal,
-            dailyFiberGoal: recommended.dailyFiberGoal,
-            waterGoalMl: recommended.waterGoalMl,
-            useCustomMacros: false,
+      if (
+        profile.dailyCaloriesGoal !== recommended.dailyCaloriesGoal ||
+        profile.dailyProteinGoal !== recommended.dailyProteinGoal
+      ) {
+        await UserProfile.updateOne(
+          { clerkId: user.id },
+          {
+            $set: {
+              dailyCaloriesGoal: recommended.dailyCaloriesGoal,
+              dailyProteinGoal: recommended.dailyProteinGoal,
+              dailyFatGoal: recommended.dailyFatGoal,
+              dailyCarbGoal: recommended.dailyCarbGoal,
+              dailyFiberGoal: recommended.dailyFiberGoal,
+              waterGoalMl: recommended.waterGoalMl,
+              useCustomMacros: false,
+            },
           },
-        },
-      );
+        );
+      }
     }
-  }
+  })();
 
-  const today = dateStr || getLocalDateString();
-  const selectedDayOfWeek = new Date(`${today}T12:00:00`).getDay();
-
+  const [todayData] = await Promise.all([
+    todayDataPromise,
+    nutritionTargetsPromise,
+  ]);
   const [meals, weightLog, waterLog, workouts, sleepLog, recentFoods, workoutPlan] =
-    (await Promise.all([
-      MealLog.find({ clerkId: user.id, date: today }).lean(),
-      WeightLog.findOne({ clerkId: user.id, date: today }).lean(),
-      WaterLog.findOne({ clerkId: user.id, date: today }).lean(),
-      WorkoutLog.find({ clerkId: user.id, date: today }).lean(),
-      SleepLog.findOne({ clerkId: user.id, date: today }).lean(),
-      getRecentFoods(10),
-      WorkoutPlan.findOne(
-        { clerkId: user.id, "days.dayOfWeek": selectedDayOfWeek },
-        { "days.$": 1 },
-      ).lean(),
-    ])) as unknown as [
+    todayData as unknown as [
       IMealLog[],
       IWeightLog | null,
       DashboardWaterLog | null,

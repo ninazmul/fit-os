@@ -30,10 +30,21 @@ export default function BottomNav() {
   const pathname = usePathname();
   const { t } = useI18n();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddMounted, setQuickAddMounted] = useState(false);
+
+  const handleQuickAddOpenChange = (open: boolean) => {
+    if (open) setQuickAddMounted(true);
+    setQuickAddOpen(open);
+  };
 
   return (
     <>
-      <QuickAddSheet open={quickAddOpen} onOpenChange={setQuickAddOpen} />
+      {quickAddMounted && (
+        <QuickAddSheet
+          open={quickAddOpen}
+          onOpenChange={handleQuickAddOpenChange}
+        />
+      )}
 
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70 border-t border-border/50 shadow-lg safe-area-bottom touch-manipulation select-none">
         <div className="flex items-center justify-around px-1 py-1 relative">
@@ -69,7 +80,7 @@ export default function BottomNav() {
           <div className="relative -top-4">
             <button
               type="button"
-              onClick={() => setQuickAddOpen(true)}
+              onClick={() => handleQuickAddOpenChange(true)}
               className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all fab-pulse"
               aria-label={t("a11y.quickAdd")}
             >

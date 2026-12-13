@@ -121,10 +121,12 @@ export default function DashboardPage() {
 
   // Modal state
   const [quickLogOpen, setQuickLogOpen] = useState(false);
+  const [quickLogMounted, setQuickLogMounted] = useState(false);
   const [quickLogAction, setQuickLogAction] = useState<
     "meal" | "weight" | "water" | "workout" | "sleep"
   >("water");
   const [quickWorkoutOpen, setQuickWorkoutOpen] = useState(false);
+  const [quickWorkoutMounted, setQuickWorkoutMounted] = useState(false);
   const [savingWorkout, setSavingWorkout] = useState(false);
   const [workoutCardOpen, setWorkoutCardOpen] = useState(false);
   const [mealsCardOpen, setMealsCardOpen] = useState(false);
@@ -132,7 +134,9 @@ export default function DashboardPage() {
     [],
   );
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingMounted, setOnboardingMounted] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchMounted, setSearchMounted] = useState(false);
   const [searchMealSlot, setSearchMealSlot] = useState<MealType>("lunch");
   const [barcodeOpen, setBarcodeOpen] = useState(false);
 
@@ -156,6 +160,7 @@ export default function DashboardPage() {
         const res = await getDashboardData(selectedDateStr);
         setData(res);
         if (res?.needsOnboarding) {
+          setOnboardingMounted(true);
           setOnboardingOpen(true);
         }
         // Re-seed the workout checklist only when the day or plan changes so
@@ -192,9 +197,14 @@ export default function DashboardPage() {
   }, [fetchDashboard]);
 
   // Reactive listener: refresh seamlessly when a modal or action changes data
-  useDataUpdateListener(() => {
-    fetchDashboard(false);
-  });
+  const handleDataUpdate = useCallback(
+    (category?: string) => {
+      if (category === "measurement") return;
+      fetchDashboard(false);
+    },
+    [fetchDashboard],
+  );
+  useDataUpdateListener(handleDataUpdate);
 
   // Date navigation
   const handlePrevDay = () => {
@@ -310,7 +320,10 @@ export default function DashboardPage() {
           {t("dashboard.onboarding.description")}
         </p>
         <Button
-          onClick={() => setOnboardingOpen(true)}
+          onClick={() => {
+            setOnboardingMounted(true);
+            setOnboardingOpen(true);
+          }}
           className="mt-4 rounded-xl font-bold"
         >
           {t("dashboard.onboarding.start")}
@@ -344,6 +357,7 @@ export default function DashboardPage() {
 
   const openAddFood = (slot?: MealType) => {
     setSearchMealSlot(slot ?? currentSuggestedSlot);
+    setSearchMounted(true);
     setSearchOpen(true);
   };
 
@@ -351,6 +365,7 @@ export default function DashboardPage() {
     action: "meal" | "weight" | "water" | "workout" | "sleep",
   ) => {
     setQuickLogAction(action);
+    setQuickLogMounted(true);
     setQuickLogOpen(true);
   };
 
@@ -364,31 +379,52 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5 pb-12">
       {/* Modals */}
+    {onboardingMounted && (
       <OnboardingModal
         open={onboardingOpen}
-        onOpenChange={setOnboardingOpen}
+        onOpenChange={(open) => {
+          if (open) setOnboardingMounted(true);
+          setOnboardingOpen(open);
+        }}
         initialData={profile}
       />
+    )}
+    {quickLogMounted && (
       <QuickActionModal
         open={quickLogOpen}
-        onOpenChange={setQuickLogOpen}
+        onOpenChange={(open) => {
+          if (open) setQuickLogMounted(true);
+          setQuickLogOpen(open);
+        }}
         defaultAction={quickLogAction}
         dateStr={selectedDateStr}
         onCompleted={() => fetchDashboard(false)}
       />
+    )}
+    {quickWorkoutMounted && (
       <QuickWorkoutModal
         open={quickWorkoutOpen}
-        onOpenChange={setQuickWorkoutOpen}
+        onOpenChange={(open) => {
+          if (open) setQuickWorkoutMounted(true);
+          setQuickWorkoutOpen(open);
+        }}
         dateStr={selectedDateStr}
         onCompleted={() => fetchDashboard(false)}
       />
+    )}
+    {searchMounted && (
       <SearchModal
         open={searchOpen}
-        onOpenChange={setSearchOpen}
+        onOpenChange={(open) => {
+          if (open) setSearchMounted(true);
+          setSearchOpen(open);
+        }}
         defaultMealSlot={searchMealSlot}
         dateStr={selectedDateStr}
         onCompleted={() => fetchDashboard(false)}
       />
+    )}
+    {barcodeOpen && (
       <BarcodeScanner
         open={barcodeOpen}
         onOpenChange={setBarcodeOpen}
@@ -399,6 +435,7 @@ export default function DashboardPage() {
           await fetchDashboard(false);
         }}
       />
+    )}
 
       {/* ─────────────── Section A — Compact page header ─────────────── */}
       <PageHeader
@@ -820,7 +857,10 @@ export default function DashboardPage() {
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() => setQuickWorkoutOpen(true)}
+                onClick={() => {
+                  setQuickWorkoutMounted(true);
+                  setQuickWorkoutOpen(true);
+                }}
                 className="h-9 gap-1.5 rounded-xl font-semibold text-muted-foreground"
               >
                 {t("dashboard.quickActions.workout")}

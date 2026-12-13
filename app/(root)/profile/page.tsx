@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useI18n } from "@/components/shared/I18nProvider";
 import { getFullProfileHealthMetrics } from "@/lib/actions/profile.actions";
-import { getBodyMeasurements } from "@/lib/actions/body-measurement.actions";
 import {
   generateAIProfileAssessment,
   type AIProfileAssessmentData,
@@ -22,9 +21,7 @@ import GoalTargetsEditorModal from "@/components/profile/GoalTargetsEditorModal"
 import GoalCelebrationModal from "@/components/profile/GoalCelebrationModal";
 import VitalsTargetsTab from "@/components/profile/VitalsTargetsTab";
 import BodyMeasurementsTab from "@/components/profile/BodyMeasurementsTab";
-import AICoachMilestonesTab from "@/components/profile/AICoachMilestonesTab";
-import ProgressSection from "@/components/profile/ProgressSection";
-import AnalyticsSection from "@/components/profile/AnalyticsSection";
+import DeferredMount from "@/components/shared/DeferredMount";
 
 import { Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +31,27 @@ import type { IGoalHistory } from "@/types/fitness";
 const AdUnit = dynamic(() => import("@/components/shared/AdUnit"), {
   ssr: false,
 });
+const DeferredAICoachMilestonesTab = dynamic(
+  () => import("@/components/profile/AICoachMilestonesTab"),
+  { loading: () => <ProfileSectionFallback heightClass="h-64" /> },
+);
+const DeferredProgressSection = dynamic(
+  () => import("@/components/profile/ProgressSection"),
+  { loading: () => <ProfileSectionFallback heightClass="h-[36rem]" /> },
+);
+const DeferredAnalyticsSection = dynamic(
+  () => import("@/components/profile/AnalyticsSection"),
+  { loading: () => <ProfileSectionFallback heightClass="h-96" /> },
+);
+
+function ProfileSectionFallback({ heightClass }: { heightClass: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`${heightClass} animate-pulse rounded-2xl border border-border/40 bg-muted/30`}
+    />
+  );
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type HealthData = any;
@@ -56,16 +74,12 @@ export default function ProfilePage() {
     useState<AIProfileAssessmentData | null>(null);
   const [aiAssessmentLoading, setAiAssessmentLoading] = useState(false);
 
-  const fetchAll = async () => {
+  const fetchAll = useCallback(async () => {
     try {
       setLoading(true);
-      // allSettled: a failing AI assessment must not blank out the profile,
-      // goal stats or milestone history — each result is applied independently.
-      const [profileData, , aiData, goalStats, goalMilestones] =
+      const [profileData, goalStats, goalMilestones] =
         await Promise.allSettled([
           getFullProfileHealthMetrics(),
-          getBodyMeasurements(20),
-          generateAIProfileAssessment(),
           getGoalCelebrationStats(),
           getGoalHistory(),
         ]);
@@ -73,11 +87,10 @@ export default function ProfilePage() {
         setData(profileData.value);
         if (!profileData.value) setOnboardingOpen(true);
       }
-      if (aiData.status === "fulfilled") setAiAssessment(aiData.value);
       if (goalStats.status === "fulfilled") setCelebrationStats(goalStats.value);
       if (goalMilestones.status === "fulfilled")
         setMilestoneHistory(goalMilestones.value ?? []);
-      [profileData, aiData, goalStats, goalMilestones].forEach((result) => {
+      [profileData, goalStats, goalMilestones].forEach((result) => {
         if (result.status === "rejected") {
           console.error("Error loading profile data:", result.reason);
         }
@@ -85,36 +98,49 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const refreshAIAssessment = async () => {
+  const aiAssessmentRequested = useRef(false);
+  const aiAssessmentInFlight = useRef(false);
+  const refreshAIAssessment = useCallback(async () => {
+    if (aiAssessmentInFlight.current) return;
+
+    aiAssessmentInFlight.current = true;
     try {
+      aiAssessmentRequested.current = true;
       setAiAssessmentLoading(true);
       const aiData = await generateAIProfileAssessment();
       setAiAssessment(aiData);
-    } catch {
-      // silent fail
+    } catch (error) {
+      console.error("Error loading AI profile assessment:", error);
     } finally {
+      aiAssessmentInFlight.current = false;
       setAiAssessmentLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchAll();
-  }, []);
+  }, [fetchAll]);
 
-  useDataUpdateListener((category) => {
-    if (
-      category === "profile" ||
-      category === "all" ||
-      category === "measurement" ||
-      category === "weight" ||
-      category === "workout" ||
-      category === "sleep"
-    ) {
-      fetchAll();
-    }
-  });
+  const handleDataUpdate = useCallback(
+    (category?: string) => {
+      if (
+        category === "profile" ||
+        category === "all" ||
+        category === "measurement" ||
+        category === "weight" ||
+        category === "workout"
+      ) {
+        fetchAll();
+        if (aiAssessmentRequested.current) {
+          void refreshAIAssessment();
+        }
+      }
+    },
+    [fetchAll, refreshAIAssessment],
+  );
+  useDataUpdateListener(handleDataUpdate);
 
   const profile = data?.profile;
   const latest = data?.latestMeasurements;
@@ -221,18 +247,30 @@ export default function ProfilePage() {
         compact
       />
 
-      <AICoachMilestonesTab
-        data={data}
-        aiAssessment={aiAssessment}
-        aiAssessmentLoading={aiAssessmentLoading}
-        onRefreshAIAssessment={refreshAIAssessment}
-        milestoneHistory={milestoneHistory}
-        compact
-      />
+      <DeferredMount
+        fallback={<ProfileSectionFallback heightClass="h-64" />}
+      >
+        <DeferredAICoachMilestonesTab
+          data={data}
+          aiAssessment={aiAssessment}
+          aiAssessmentLoading={aiAssessmentLoading}
+          onRefreshAIAssessment={refreshAIAssessment}
+          milestoneHistory={milestoneHistory}
+          compact
+        />
+      </DeferredMount>
 
-      <ProgressSection compact />
+      <DeferredMount
+        fallback={<ProfileSectionFallback heightClass="h-[36rem]" />}
+      >
+        <DeferredProgressSection compact />
+      </DeferredMount>
 
-      <AnalyticsSection compact />
+      <DeferredMount
+        fallback={<ProfileSectionFallback heightClass="h-96" />}
+      >
+        <DeferredAnalyticsSection compact />
+      </DeferredMount>
 
       {/* Footer Ad */}
       <div className="pt-2">

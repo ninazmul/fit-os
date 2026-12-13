@@ -11,17 +11,33 @@ import { bn as bnLocale } from "date-fns/locale";
 import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import NavigationSheet from "@/components/navigation/NavigationSheet";
+import dynamic from "next/dynamic";
 import { APP_NAME, APP_LOGO, APP_LOGO_ALT } from "@/lib/constants";
+
+const NavigationSheet = dynamic(
+  () => import("@/components/navigation/NavigationSheet"),
+  { ssr: false },
+);
 
 export default function TopNavbar() {
   const router = useRouter();
   const { t, locale } = useI18n();
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [navigationMounted, setNavigationMounted] = useState(false);
+
+  const handleNavigationOpenChange = (open: boolean) => {
+    if (open) setNavigationMounted(true);
+    setNavigationOpen(open);
+  };
 
   return (
     <>
-      <NavigationSheet open={navigationOpen} onOpenChange={setNavigationOpen} />
+      {navigationMounted && (
+        <NavigationSheet
+          open={navigationOpen}
+          onOpenChange={handleNavigationOpenChange}
+        />
+      )}
 
       <header className="sticky top-0 z-40 w-full bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 border-b border-border/50 shadow-xs">
         <div className="flex h-14 items-center justify-between px-3 sm:px-6">
@@ -33,7 +49,7 @@ export default function TopNavbar() {
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9 rounded-xl"
-                onClick={() => setNavigationOpen(true)}
+                onClick={() => handleNavigationOpenChange(true)}
                 aria-label={t("a11y.openNavigation")}
               >
                 <Menu className="h-5 w-5" />

@@ -45,7 +45,7 @@ export async function getFoods(query?: string, category?: string) {
         ? conditions[0]
         : { $and: conditions };
 
-  let dbFoods = (await Food.find(filter)
+  const dbFoods = (await Food.find(filter)
     .select(
       "name category displayCategory servingSize calories protein carbs fat fiber isBangladeshi isCustom clerkId"
     )
@@ -53,22 +53,38 @@ export async function getFoods(query?: string, category?: string) {
     .limit(100)
     .lean()) as unknown as FoodListItem[];
 
-  if (dbFoods.length === 0) {
-    let filtered = defaultFoods;
-    if (category && category !== "all") {
-      filtered = filtered.filter(
-        (f) => f.category === category || f.displayCategory === category
-      );
-    }
-    if (query) {
-      const qLower = query.toLowerCase();
-      filtered = filtered.filter((f) => f.name.toLowerCase().includes(qLower));
-    }
-    dbFoods = filtered.slice(0, 100);
+  const normalizedQuery = query?.trim().toLowerCase();
+  const matchingDefaults =
+    category === "custom"
+      ? []
+      : defaultFoods.filter((food) => {
+          const matchesCategory =
+            !category ||
+            category === "all" ||
+            food.category === category ||
+            food.displayCategory === category;
+          const matchesQuery =
+            !normalizedQuery ||
+            food.name.toLowerCase().includes(normalizedQuery);
+          return matchesCategory && matchesQuery;
+        });
+
+  const seenFoods = new Set(
+    dbFoods.map(
+      (food) =>
+        `${food.name.trim().toLowerCase()}\u0000${food.servingSize.trim().toLowerCase()}`,
+    ),
+  );
+  const foods = [...dbFoods];
+  for (const food of matchingDefaults) {
+    const key = `${food.name.trim().toLowerCase()}\u0000${food.servingSize.trim().toLowerCase()}`;
+    if (seenFoods.has(key)) continue;
+    seenFoods.add(key);
+    foods.push({ ...food, isCustom: false });
   }
 
   // Set isOwner to true only if food is custom and was created by current user
-  const foodsWithOwnership = dbFoods.map((f) => ({
+  const foodsWithOwnership = foods.slice(0, 100).map((f) => ({
     ...f,
     _id: f._id ? String(f._id) : undefined,
     isOwner: Boolean(f.isCustom && f.clerkId && f.clerkId === user.id),
