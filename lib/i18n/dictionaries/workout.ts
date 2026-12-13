@@ -138,6 +138,9 @@ export const workoutEn: Record<string, string> = {
   "workout.prs.deleteFailed": "Failed to delete personal record",
   // History
   "workout.history.heading": "Recent Workout History",
+  "workout.history.show30Days": "Show 30 days",
+  "workout.history.show7Days": "Show 7 days",
+  "workout.history.emptyRecent": "No workouts logged in the last 7 days.",
   // Empty state
   "workout.empty.title": "No Workouts Logged Yet",
   "workout.empty.description":
@@ -307,6 +310,9 @@ export const workoutBn: Record<string, string> = {
   "workout.prs.deleteFailed": "ব্যক্তিগত রেকর্ড মুছে ফেলা যায়নি",
   // History
   "workout.history.heading": "সাম্প্রতিক ওয়ার্কআউট ইতিহাস",
+  "workout.history.show30Days": "গত ৩০ দিনের ইতিহাস দেখুন",
+  "workout.history.show7Days": "গত ৭ দিনের ইতিহাস দেখুন",
+  "workout.history.emptyRecent": "গত ৭ দিনে কোনো ওয়ার্কআউট লগ করা হয়নি।",
   // Empty state
   "workout.empty.title": "এখনো কোনো ওয়ার্কআউট লগ করা হয়নি",
   "workout.empty.description":

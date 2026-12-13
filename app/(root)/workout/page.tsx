@@ -480,6 +480,7 @@ export default function WorkoutPage() {
   // Mirrors editingDayIndex so background refreshes never clobber an open draft.
   const editingDayIndexRef = useRef<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [historyDays, setHistoryDays] = useState<7 | 30>(7);
   const [planSaving, setPlanSaving] = useState(false);
   const [completingDayId, setCompletingDayId] = useState<string | null>(null);
   const [completionOpen, setCompletionOpen] = useState(false);
@@ -578,6 +579,12 @@ export default function WorkoutPage() {
 
   // Today's plan + checklist derived state
   const todayDow = new Date().getDay();
+  const historyStartDate = new Date(`${getLocalDateString()}T12:00:00`);
+  historyStartDate.setDate(historyStartDate.getDate() - historyDays + 1);
+  const historyStartStr = getLocalDateString(historyStartDate);
+  const visibleWorkouts = workouts.filter(
+    (workout) => workout.date >= historyStartStr,
+  );
   const todayPlanDay =
     savedPlanDays.find((day) => day.dayOfWeek === todayDow) ?? null;
   const todaySelectedCount = todayChecklist.filter(
@@ -1638,11 +1645,34 @@ export default function WorkoutPage() {
 
       {/* Workout History */}
       <div className="space-y-4">
-        <h2 className="text-lg font-bold tracking-tight">
-          {t("workout.history.heading")}
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight">
+            {t("workout.history.heading")}
+          </h2>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setHistoryDays((days) => (days === 7 ? 30 : 7))}
+            className="shrink-0 rounded-xl text-xs font-bold"
+          >
+            {t(
+              historyDays === 7
+                ? "workout.history.show30Days"
+                : "workout.history.show7Days",
+            )}
+          </Button>
+        </div>
 
-        {workouts.length === 0 && !loading && (
+        {visibleWorkouts.length === 0 &&
+          !loading &&
+          workouts.length > 0 && (
+            <p className="rounded-2xl border border-border/50 bg-card/60 p-4 text-center text-sm text-muted-foreground">
+              {t("workout.history.emptyRecent")}
+            </p>
+          )}
+
+        {visibleWorkouts.length === 0 && !loading && workouts.length === 0 && (
           <EmptyState
             icon={Dumbbell}
             title={t("workout.empty.title")}
@@ -1652,7 +1682,7 @@ export default function WorkoutPage() {
           />
         )}
 
-        {workouts.map((w) => (
+        {visibleWorkouts.map((w) => (
           <div
             key={w._id}
             className="glass-card space-y-3 rounded-2xl border border-border/50 p-4 sm:p-5"
