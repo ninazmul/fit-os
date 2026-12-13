@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${APP_NAME} - ${APP_TAGLINE}`,
     short_name: APP_NAME,
     description: APP_DESCRIPTION,
-    start_url: "/sign-in",
+    start_url: "/",
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#ffffff",
