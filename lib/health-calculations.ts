@@ -1,5 +1,9 @@
 import type { Gender } from "@/types/fitness";
 
+export function calcMetabolicAge(age: number, bmi: number): number {
+  return age + (bmi > 27 ? 2 : bmi < 22 ? -2 : 0);
+}
+
 export function calcBMI(weightKg: number, heightCm: number): number {
   const heightM = heightCm / 100;
   if (heightM <= 0) return 0;

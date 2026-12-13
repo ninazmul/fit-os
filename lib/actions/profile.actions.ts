@@ -20,6 +20,7 @@ import MealLog from "@/lib/database/models/meal-log.model";
 import {
   calculateUnifiedHealthMetrics,
   evaluateCalorieAdjustment,
+  calcMetabolicAge,
   calcBodyFatPercentage,
   calcFatMass,
   calcLeanBodyMass,
@@ -304,6 +305,7 @@ export async function getFullProfileHealthMetrics() {
       startWeight: unified.startWeight,
       targetWeight: unified.targetWeight,
       bmi: unified.bmi,
+      metabolicAge: calcMetabolicAge(unified.age, unified.bmi),
       bmiCategory: unified.bmiCategory,
       idealWeightRange: unified.idealWeightRange,
       bodyFatPct: unified.bodyFatPct,

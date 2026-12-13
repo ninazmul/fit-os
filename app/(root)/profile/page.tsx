@@ -19,6 +19,7 @@ import BodyMeasurementModal from "@/components/shared/BodyMeasurementModal";
 import GoalTargetsEditorModal from "@/components/profile/GoalTargetsEditorModal";
 import GoalCelebrationModal from "@/components/profile/GoalCelebrationModal";
 import ProfileBentoHero from "@/components/profile/ProfileBentoHero";
+import ProfileHealthMetrics from "@/components/profile/ProfileHealthMetrics";
 import BodyMeasurementsTab from "@/components/profile/BodyMeasurementsTab";
 import DeferredMount from "@/components/shared/DeferredMount";
 
@@ -199,6 +200,8 @@ export default function ProfilePage() {
         onOpenMeasurementModal={() => setMeasurementModalOpen(true)}
         onOpenCelebrationModal={() => setCelebrationModalOpen(true)}
       />
+
+      <ProfileHealthMetrics data={data} />
 
       <BodyMeasurementsTab
         data={data}

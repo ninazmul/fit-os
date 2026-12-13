@@ -11,8 +11,7 @@ import { getLocalDateString } from "@/lib/utils";
 import type { IUserProfile, IBodyMeasurement, IWeightLog } from "@/types/fitness";
 import {
   calculateUnifiedHealthMetrics,
-  calcBMR,
-  calcTDEE,
+  calcMetabolicAge,
 } from "@/lib/health-calculations";
 
 export interface AIProfileAssessmentData {
@@ -170,8 +169,7 @@ function buildAssessmentFromUnified(
       bodyFatRangeText: unified.bodyFatRange?.formattedRange || "±3.5%",
       leanMassKg: unified.leanMass || Math.round(unified.currentWeight * 0.75),
       fatMassKg: unified.fatMass || Math.round(unified.currentWeight * 0.25),
-      metabolicAge:
-        unified.age + (unified.bmi > 27 ? 2 : unified.bmi < 22 ? -2 : 0),
+      metabolicAge: calcMetabolicAge(unified.age, unified.bmi),
       bmi: unified.bmi,
       bmiCategory: unified.bmiCategory.label,
       whr: unified.whr || 0.88,
@@ -591,8 +589,7 @@ Output strictly valid JSON matching this schema:
         leanMassKg:
           unified.leanMass || Math.round(unified.currentWeight * 0.75),
         fatMassKg: unified.fatMass || Math.round(unified.currentWeight * 0.25),
-        metabolicAge:
-          unified.age + (unified.bmi > 27 ? 2 : unified.bmi < 22 ? -2 : 0),
+        metabolicAge: calcMetabolicAge(unified.age, unified.bmi),
         bmi: unified.bmi,
         bmiCategory: unified.bmiCategory.label,
         whr: unified.whr || 0.88,
