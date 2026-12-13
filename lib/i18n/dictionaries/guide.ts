@@ -50,6 +50,9 @@ export const guideEn: Record<string, string> = {
   "guide.overview.c4.title": "English / বাংলা",
   "guide.overview.c4.body":
     "Switch language from the top bar or the menu — every screen, this guide and even AI-written text follow your choice.",
+  "guide.overview.c5.title": "Free tools before you sign up",
+  "guide.overview.c5.body":
+    "The public welcome page shows quick demo videos and fully working BMI, BMR, TDEE and body-fat calculators — anyone can use them without an account, then create a free account when ready to track daily.",
   "guide.overview.stepsHeading": "Your daily loop",
   "guide.overview.s1.title": "Check today's numbers",
   "guide.overview.s1.body":
@@ -333,6 +336,9 @@ export const guideBn: Record<string, string> = {
   "guide.overview.c4.title": "English / বাংলা",
   "guide.overview.c4.body":
     "টপ বার বা মেনু থেকে ভাষা বদলান — সব স্ক্রিন, এই গাইড এমনকি এআই-এর লেখাও আপনার পছন্দ অনুসরণ করে।",
+  "guide.overview.c5.title": "সাইন আপের আগেই ফ্রি টুলস",
+  "guide.overview.c5.body":
+    "পাবলিক ওয়েলকাম পেজে ছোট ডেমো ভিডিও এবং সম্পূর্ণ কার্যকর BMI, BMR, TDEE ও বডি-ফ্যাট ক্যালকুলেটর আছে — অ্যাকাউন্ট ছাড়াই যে কেউ ব্যবহার করতে পারবে, আর প্রতিদিন ট্র্যাক করতে চাইলে ফ্রি অ্যাকাউন্ট খুলতে পারবে।",
   "guide.overview.stepsHeading": "আপনার দৈনিক রুটিন",
   "guide.overview.s1.title": "আজকের সংখ্যা দেখুন",
   "guide.overview.s1.body":

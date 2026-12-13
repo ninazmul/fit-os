@@ -32,45 +32,17 @@ export const SEO_KEYWORDS = [
 
 export const publicSeoPages = [
   {
-    path: "/sign-in",
+    path: "/welcome",
     title: "NutriBD - Smart AI Fitness & Nutrition Platform",
     description:
       "Use NutriBD for free BMI, BMR, TDEE, body fat calculators, Gemini AI coaching, calorie counter, workout tracker and Bangladeshi food database.",
     priority: 1,
   },
   {
-    path: "/fitness-calculator",
-    title: "Free Fitness Calculator - BMI, BMR, TDEE & Body Fat | NutriBD",
+    path: "/sign-in",
+    title: "Sign In | NutriBD",
     description:
-      "Calculate BMI, BMR, TDEE, body fat percentage and ideal weight online for free, then track calories, workouts, water, sleep and body measurements in NutriBD.",
-    priority: 0.95,
-  },
-  {
-    path: "/bmi-calculator",
-    title: "Free BMI Calculator Online - Body Mass Index | NutriBD",
-    description:
-      "Calculate your BMI online using height and weight, see your BMI category, healthy BMI range and ideal weight estimate with NutriBD.",
-    priority: 0.9,
-  },
-  {
-    path: "/bmr-calculator",
-    title: "Free BMR Calculator - Basal Metabolic Rate | NutriBD",
-    description:
-      "Estimate your basal metabolic rate with the Mifflin-St Jeor formula and use NutriBD to turn BMR into daily calorie and macro targets.",
-    priority: 0.9,
-  },
-  {
-    path: "/tdee-calculator",
-    title: "Free TDEE Calculator - Daily Calorie Needs | NutriBD",
-    description:
-      "Calculate your total daily energy expenditure, maintenance calories, weight loss calories and weight gain calories with NutriBD.",
-    priority: 0.9,
-  },
-  {
-    path: "/body-fat-calculator",
-    title: "Free Body Fat Percentage Calculator | NutriBD",
-    description:
-      "Estimate body fat percentage from body measurements using the U.S. Navy method and track body composition progress in NutriBD.",
+      "Sign in to your NutriBD dashboard to track calories, workouts, weight, water, sleep and AI-powered health insights.",
     priority: 0.9,
   },
   {

@@ -1,29 +1,6 @@
-import type { Metadata } from "next";
-import LandingShell from "@/components/landing/LandingShell";
-import { buildPublicPageMetadata, publicSeoPages } from "@/lib/seo";
-import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
-
-export const metadata: Metadata = buildPublicPageMetadata("/sign-in");
-
-const calculatorLinks = publicSeoPages.filter((page) =>
-  page.path.includes("calculator"),
-);
-
-const structuredData = [
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: APP_NAME,
-    applicationCategory: "HealthApplication",
-    operatingSystem: "All",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: APP_TAGLINE,
-  },
-];
-
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="relative min-h-dvh overflow-x-hidden bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-background px-4 py-10 text-foreground selection:bg-primary/20 selection:text-primary">
       {/* Background Decorative Mesh & Glow */}
       <div
         aria-hidden="true"
@@ -34,16 +11,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="absolute bottom-[-10%] left-[-5%] h-[360px] w-[420px] rounded-full bg-linear-to-tr from-emerald-500/10 via-primary/10 to-transparent blur-3xl" />
       </div>
 
-      {/* JSON-LD Structured Data */}
-      {structuredData.map((data, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-        />
-      ))}
-
-      <LandingShell calculatorLinks={calculatorLinks}>{children}</LandingShell>
+      <div className="relative z-10 w-full max-w-md">{children}</div>
     </div>
   );
 };

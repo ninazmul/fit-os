@@ -1,8 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 const isProtectedRoute = createRouteMatcher([
-  // Protect everything except public landing pages, SEO files, about page, ads.txt, and uploadthing
-  "/((?!sign-in|sign-up|fitness-calculator|bmi-calculator|bmr-calculator|tdee-calculator|body-fat-calculator|about|ads.txt|robots.txt|sitemap.xml|manifest.webmanifest|api/uploadthing|api/barcode).*)",
+  // Protect everything except the public landing page, auth pages, SEO files, about page, ads.txt, and uploadthing.
+  // `.+` (not `.*`) keeps the bare `/` route unprotected so its layout can redirect guests to /welcome.
+  "/((?!welcome|sign-in|sign-up|about|ads.txt|robots.txt|sitemap.xml|manifest.webmanifest|api/uploadthing|api/barcode).+)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

@@ -147,14 +147,19 @@ export default function AnalyticsSection() {
     const fetch = async () => {
       try {
         setLoading(true);
-        const [aiResults, deepAI] = await Promise.all([
+        // allSettled so a failing AI analytics call never hides the rule-based
+        // insights (and vice-versa) — each result is applied independently.
+        const [aiResults, deepAI] = await Promise.allSettled([
           generateInsights(),
           generateDeepAIAnalytics(),
         ]);
-        setInsights(aiResults);
-        setAiData(deepAI);
-      } catch (err) {
-        console.error("Error loading analytics:", err);
+        if (aiResults.status === "fulfilled") setInsights(aiResults.value ?? []);
+        if (deepAI.status === "fulfilled") setAiData(deepAI.value);
+        [aiResults, deepAI].forEach((result) => {
+          if (result.status === "rejected") {
+            console.error("Error loading analytics data:", result.reason);
+          }
+        });
       } finally {
         setLoading(false);
       }
@@ -165,15 +170,18 @@ export default function AnalyticsSection() {
   const refreshAI = async () => {
     try {
       setAiLoading(true);
-      const [deepAI, legacyInsights] = await Promise.all([
+      const [deepAI, legacyInsights] = await Promise.allSettled([
         generateDeepAIAnalytics(),
         generateInsights(),
       ]);
-      setAiData(deepAI);
-      setInsights(legacyInsights);
-      toast.success(t("analytics.refreshed"));
-    } catch {
-      toast.error(t("analytics.refreshFailed"));
+      if (deepAI.status === "fulfilled") setAiData(deepAI.value);
+      if (legacyInsights.status === "fulfilled")
+        setInsights(legacyInsights.value ?? []);
+      if (deepAI.status === "rejected" && legacyInsights.status === "rejected") {
+        toast.error(t("analytics.refreshFailed"));
+      } else {
+        toast.success(t("analytics.refreshed"));
+      }
     } finally {
       setAiLoading(false);
     }

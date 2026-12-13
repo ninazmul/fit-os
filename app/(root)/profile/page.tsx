@@ -71,20 +71,26 @@ export default function ProfilePage() {
   const fetchAll = async () => {
     try {
       setLoading(true);
+      // allSettled: a failing AI assessment must not blank out the profile,
+      // goal stats or milestone history — each result is applied independently.
       const [profileData, , aiData, goalStats, goalMilestones] =
-        await Promise.all([
+        await Promise.allSettled([
           getFullProfileHealthMetrics(),
           getBodyMeasurements(20),
           generateAIProfileAssessment(),
           getGoalCelebrationStats(),
           getGoalHistory(),
         ]);
-      setData(profileData);
-      setAiAssessment(aiData);
-      setCelebrationStats(goalStats);
-      setMilestoneHistory(goalMilestones);
-    } catch (err) {
-      console.error("Error loading profile:", err);
+      if (profileData.status === "fulfilled") setData(profileData.value);
+      if (aiData.status === "fulfilled") setAiAssessment(aiData.value);
+      if (goalStats.status === "fulfilled") setCelebrationStats(goalStats.value);
+      if (goalMilestones.status === "fulfilled")
+        setMilestoneHistory(goalMilestones.value ?? []);
+      [profileData, aiData, goalStats, goalMilestones].forEach((result) => {
+        if (result.status === "rejected") {
+          console.error("Error loading profile data:", result.reason);
+        }
+      });
     } finally {
       setLoading(false);
     }

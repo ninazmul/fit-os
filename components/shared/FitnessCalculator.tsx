@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Calculator,
   Flame,
@@ -64,6 +64,19 @@ export default function FitnessCalculator() {
   const [result, setResult] = useState<any>(null);
 
   const reset = () => setResult(null);
+
+  // Deep links like /welcome#calc-tdee open the calculator on that tab.
+  useEffect(() => {
+    const applyHashTab = () => {
+      const match = window.location.hash.match(
+        /^#calc-(bmi|bmr|tdee|bodyfat|idealweight)$/,
+      );
+      if (match) setTab(match[1] as CalcTab);
+    };
+    applyHashTab();
+    window.addEventListener("hashchange", applyHashTab);
+    return () => window.removeEventListener("hashchange", applyHashTab);
+  }, []);
 
   const calcBMI = () => {
     const w = parseFloat(weight);
@@ -202,11 +215,12 @@ export default function FitnessCalculator() {
             return (
               <button
                 key={item.id}
+                id={`calc-${item.id}`}
                 onClick={() => {
                   setTab(item.id);
                   reset();
                 }}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all scroll-mt-28 ${
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"

@@ -126,20 +126,26 @@ export default function ProgressSection() {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const [wHist, wStats, sLogs, userProf, aiAudit] = await Promise.all([
-        getWeightHistory(60),
-        getWeightStats(),
-        getSleepHistory(14),
-        getUserProfile(),
-        generateAIProgressAudit(),
-      ]);
-      setWeightHistory(wHist);
-      setWeightStats(wStats);
-      setSleepLogs(sLogs);
-      setProfile(userProf);
-      setAiProgressData(aiAudit);
-    } catch (err) {
-      console.error("Error loading progress:", err);
+      // allSettled so one failing call (e.g. the AI audit) never nulls out the
+      // weight/sleep data — each result is applied independently.
+      const [wHist, wStats, sLogs, userProf, aiAudit] =
+        await Promise.allSettled([
+          getWeightHistory(60),
+          getWeightStats(),
+          getSleepHistory(14),
+          getUserProfile(),
+          generateAIProgressAudit(),
+        ]);
+      if (wHist.status === "fulfilled") setWeightHistory(wHist.value ?? []);
+      if (wStats.status === "fulfilled") setWeightStats(wStats.value);
+      if (sLogs.status === "fulfilled") setSleepLogs(sLogs.value ?? []);
+      if (userProf.status === "fulfilled") setProfile(userProf.value);
+      if (aiAudit.status === "fulfilled") setAiProgressData(aiAudit.value);
+      [wHist, wStats, sLogs, userProf, aiAudit].forEach((result) => {
+        if (result.status === "rejected") {
+          console.error("Error loading progress data:", result.reason);
+        }
+      });
     } finally {
       setLoading(false);
     }

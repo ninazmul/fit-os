@@ -281,7 +281,7 @@ export default function AboutPage() {
           </Button>
         </Link>
 
-        <Link href="/fitness-calculator">
+        <Link href="/welcome#calc">
           <Button className="rounded-xl text-xs font-bold gap-1.5 bg-primary hover:bg-primary/90 text-white shadow-sm">
             {t("about.explore")} <ArrowRight className="w-3.5 h-3.5" />
           </Button>

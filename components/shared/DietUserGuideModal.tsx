@@ -182,6 +182,11 @@ const GUIDE_TABS: GuideTab[] = [
         titleKey: "guide.overview.c4.title",
         bodyKey: "guide.overview.c4.body",
       },
+      {
+        icon: BookOpen,
+        titleKey: "guide.overview.c5.title",
+        bodyKey: "guide.overview.c5.body",
+      },
     ],
     stepsHeadingKey: "guide.overview.stepsHeading",
     steps: [

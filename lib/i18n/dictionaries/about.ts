@@ -1,5 +1,5 @@
 /**
- * About page (app/(root)/about/page.tsx) dictionary.
+ * About page (app/(public)/about/page.tsx) dictionary.
  * Placeholders use `{name}` syntax and are interpolated by `t(key, { name })`.
  */
 

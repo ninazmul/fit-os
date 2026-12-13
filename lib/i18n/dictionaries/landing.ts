@@ -20,6 +20,17 @@ export const landingEn: Record<string, string> = {
   "landing.ctaCreate": "Create Free Account",
   "landing.ctaExplore": "Explore Calculators",
 
+  // Ad video showcase (9:16)
+  "landing.videos.title": "See NutriBD in Action",
+  "landing.videos.subtitle":
+    "Short clips showing how NutriBD turns everyday food and habits into accurate calories, macros and progress.",
+  "landing.videos.promo.title": "Your all-in-one tracker",
+  "landing.videos.promo.desc":
+    "Log meals, workouts, weight and sleep — and let AI handle the maths.",
+  "landing.videos.pills.title": "AI food & product insights",
+  "landing.videos.pills.desc":
+    "Describe any meal or packaged item and get verified nutrition in seconds.",
+
   "landing.calculatorsLabel": "Instant Online Calculators:",
 
   // Auth aside
@@ -56,6 +67,17 @@ export const landingBn: Record<string, string> = {
 
   "landing.ctaCreate": "ফ্রি অ্যাকাউন্ট খুলুন",
   "landing.ctaExplore": "ক্যালকুলেটর দেখুন",
+
+  // Ad video showcase (9:16)
+  "landing.videos.title": "NutriBD চলতে দেখুন",
+  "landing.videos.subtitle":
+    "ছোট ভিডিওতে দেখুন কীভাবে NutriBD আপনার দৈনন্দিন খাবার ও অভ্যাসকে নির্ভুল ক্যালরি, ম্যাক্রো ও অগ্রগতিতে বদলে দেয়।",
+  "landing.videos.promo.title": "সব-ইন-ওয়ান ট্র্যাকার",
+  "landing.videos.promo.desc":
+    "খাবার, ওয়ার্কআউট, ওজন ও ঘুম লগ করুন — হিসাবের কাজ এআই করে দেবে।",
+  "landing.videos.pills.title": "এআই খাবার ও পণ্যের ইনসাইট",
+  "landing.videos.pills.desc":
+    "যেকোনো খাবার বা প্যাকেটজাত পণ্যের বর্ণনা দিন, সেকেন্ডেই যাচাই করা পুষ্টি পান।",
 
   "landing.calculatorsLabel": "তাৎক্ষণিক অনলাইন ক্যালকুলেটর:",
 

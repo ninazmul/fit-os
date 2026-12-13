@@ -14,6 +14,8 @@ import {
   Moon,
   Lock,
   CheckCircle2,
+  ArrowRight,
+  LogIn,
 } from "lucide-react";
 import AdUnit from "@/components/shared/AdUnit";
 import FitnessCalculator from "@/components/shared/FitnessCalculator";
@@ -43,22 +45,40 @@ const trustBadges = [
   { textKey: "landing.trust.pwa", icon: Smartphone, sub: "Installable PWA" },
 ];
 
-interface LandingShellProps {
-  children: React.ReactNode;
-  calculatorLinks: readonly { path: string }[];
-}
+// 9:16 portrait ad clips placed in public/assets/videos
+const adVideos = [
+  {
+    src: "/assets/videos/NutriBD_promo_9x16.mp4",
+    titleKey: "landing.videos.promo.title",
+    descKey: "landing.videos.promo.desc",
+  },
+  {
+    src: "/assets/videos/NutriBD_pills_9x16.mp4",
+    titleKey: "landing.videos.pills.title",
+    descKey: "landing.videos.pills.desc",
+  },
+];
 
-export default function LandingShell({
-  children,
-  calculatorLinks,
-}: LandingShellProps) {
+// In-page shortcuts into the calculator tabs rendered further down the page
+const calculatorShortcuts = [
+  { id: "bmi", labelKey: "calculator.tab.bmi" },
+  { id: "bmr", labelKey: "calculator.tab.bmr" },
+  { id: "tdee", labelKey: "calculator.tab.tdee" },
+  { id: "bodyfat", labelKey: "calculator.tab.bodyfat" },
+  { id: "idealweight", labelKey: "calculator.tab.idealweight" },
+];
+
+export default function LandingShell() {
   const { t } = useI18n();
 
   return (
     <div className="relative z-10 mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pb-12 pt-2 sm:pt-4">
       {/* Top Navbar */}
       <header className="sticky top-2 sm:top-3 z-30 mb-4 sm:mb-8 flex items-center justify-between gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl border border-border/60 bg-background/85 px-3.5 py-2.5 sm:px-6 sm:py-3 shadow-lg shadow-black/5 backdrop-blur-xl">
-        <Link href="/sign-in" className="group flex min-w-0 items-center gap-2.5 sm:gap-3">
+        <Link
+          href="/welcome"
+          className="group flex min-w-0 items-center gap-2.5 sm:gap-3"
+        >
           <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:rounded-2xl border border-border/50 bg-card p-1 shadow-xs transition-transform duration-300 group-hover:scale-105">
             <Image
               src={APP_LOGO}
@@ -90,7 +110,7 @@ export default function LandingShell({
         </div>
       </header>
 
-      {/* Mobile-Only Intro Banner: Gives quick 3-second context before the Sign-In card */}
+      {/* Mobile-Only Intro Banner */}
       <div className="lg:hidden text-center space-y-2 mb-4 px-1">
         <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
           <Sparkles className="h-3 w-3 shrink-0 text-primary" />
@@ -109,7 +129,7 @@ export default function LandingShell({
 
       {/* Main Grid: Responsive 2-column on desktop, smooth natural flow on mobile */}
       <main className="mb-10 sm:mb-12 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(380px,480px)] lg:items-start lg:gap-8">
-        {/* Auth Aside Card */}
+        {/* Public CTA Aside Card */}
         <aside
           id="auth"
           className="min-w-0 order-1 lg:order-2 lg:sticky lg:top-24 w-full max-w-md mx-auto lg:max-w-none scroll-mt-24"
@@ -118,9 +138,32 @@ export default function LandingShell({
             {/* Top decorative glass shine */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-transparent via-primary/50 to-transparent opacity-70" />
 
-            {/* Clerk Component Slot - Clean & Seamless */}
-            <div className="flex w-full min-w-0 justify-center py-1">
-              {children}
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
+                <Sparkles className="h-3 w-3 shrink-0 text-primary" />
+                <span>{t("landing.aside.badge")}</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+                {t("landing.aside.title")}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {t("landing.aside.desc")}
+              </p>
+              <div className="space-y-2 pt-1">
+                <Link
+                  href="/sign-up"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 active:scale-[0.99]"
+                >
+                  {t("landing.ctaCreate")} <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/sign-in"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border/70 bg-muted/40 px-4 py-3 text-sm font-bold text-foreground transition-all hover:bg-muted active:scale-[0.99]"
+                >
+                  <LogIn className="h-4 w-4 text-primary" />
+                  {t("landing.footer.signIn")}
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -148,7 +191,7 @@ export default function LandingShell({
           {/* Ambient Glow */}
           <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
 
-          {/* Desktop Top Pill & Headline (Hidden on Mobile because shown above auth card) */}
+          {/* Desktop Top Pill & Headline (Hidden on Mobile because shown above) */}
           <div className="hidden lg:block space-y-3">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary shadow-xs">
@@ -202,29 +245,62 @@ export default function LandingShell({
             </ul>
           </div>
 
-          {/* Quick Calculator Badges */}
+          {/* Quick Calculator Shortcuts (jump to a calculator tab) */}
           <div className="space-y-2 pt-2 border-t border-border/40">
             <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">
               {t("landing.calculatorsLabel")}
             </p>
             <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-              {calculatorLinks.map((page) => (
+              {calculatorShortcuts.map((item) => (
                 <Link
-                  key={page.path}
-                  href={page.path}
+                  key={item.id}
+                  href={`#calc-${item.id}`}
                   className="flex shrink-0 items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-bold text-foreground transition-all hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                 >
                   <Zap className="h-3 w-3 text-primary" />
-                  {page.path
-                    .replace("/", "")
-                    .replace(/-/g, " ")
-                    .replace(/\b\w/g, (char) => char.toUpperCase())}
+                  {t(item.labelKey)}
                 </Link>
               ))}
             </div>
           </div>
         </section>
       </main>
+
+      {/* 9:16 Ad Videos Showcase */}
+      <section className="mb-10 sm:mb-12">
+        <div className="mx-auto mb-5 max-w-2xl text-center">
+          <h2 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+            {t("landing.videos.title")}
+          </h2>
+          <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+            {t("landing.videos.subtitle")}
+          </p>
+        </div>
+        <div className="mx-auto grid max-w-lg grid-cols-2 gap-3 sm:gap-5">
+          {adVideos.map((video) => (
+            <div key={video.src} className="space-y-2">
+              <div className="relative aspect-[9/16] overflow-hidden rounded-3xl border border-border/60 bg-black shadow-xl shadow-black/10">
+                <video
+                  src={video.src}
+                  className="h-full w-full object-cover"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  controls
+                  preload="metadata"
+                />
+              </div>
+              <p className="text-center text-xs font-bold text-foreground">
+                {t(video.titleKey)}
+              </p>
+              <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+                {t(video.descKey)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Interactive Calculators Section */}
       <div id="calc" className="py-4 sm:py-6 scroll-mt-24">
@@ -257,7 +333,7 @@ export default function LandingShell({
               {t("nav.calculators")}
             </Link>
             <Link
-              href="#auth"
+              href="/sign-in"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
               {t("landing.footer.signIn")}
