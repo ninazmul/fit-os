@@ -16,7 +16,7 @@ export default async function NutriBDLayout({
   children: React.ReactNode;
 }) {
   const user = await currentUser();
-  if (!user) redirect("/welcome");
+  if (!user) redirect("/sign-in");
 
   try {
     await seedFoods();

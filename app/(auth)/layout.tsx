@@ -1,3 +1,5 @@
+import AuthLandingLink from "@/components/shared/AuthLandingLink";
+
 const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-background px-4 py-10 text-foreground selection:bg-primary/20 selection:text-primary">
@@ -11,7 +13,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         <div className="absolute bottom-[-10%] left-[-5%] h-[360px] w-[420px] rounded-full bg-linear-to-tr from-emerald-500/10 via-primary/10 to-transparent blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-md">{children}</div>
+      <div className="relative z-10 w-full max-w-md">
+        <div className="mb-4 flex justify-center">
+          <AuthLandingLink />
+        </div>
+        {children}
+      </div>
     </div>
   );
 };

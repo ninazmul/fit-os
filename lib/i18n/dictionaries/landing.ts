@@ -18,6 +18,9 @@ export const landingEn: Record<string, string> = {
   "landing.nav.getStarted": "Get Started",
   "landing.nav.signUp": "Sign Up",
 
+  // Auth screens (sign-in / sign-up)
+  "landing.auth.backToHome": "Back to home page",
+
   // Hero stat strip
   "landing.stats.foods": "Bengali & global foods",
   "landing.stats.trackers": "Habit trackers",
@@ -111,6 +114,9 @@ export const landingBn: Record<string, string> = {
   "landing.nav.about": "সম্পর্কে",
   "landing.nav.getStarted": "শুরু করুন",
   "landing.nav.signUp": "সাইন আপ",
+
+  // Auth screens (sign-in / sign-up)
+  "landing.auth.backToHome": "হোম পেজে ফিরুন",
 
   // Hero stat strip
   "landing.stats.foods": "বাংলাদেশি ও বৈশ্বিক খাবার",
