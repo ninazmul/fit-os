@@ -69,13 +69,11 @@ interface BodyMeasurementsTabProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
   onOpenMeasurementModal: () => void;
-  compact?: boolean;
 }
 
 export default function BodyMeasurementsTab({
   data,
   onOpenMeasurementModal,
-  compact = false,
 }: BodyMeasurementsTabProps) {
   const { t } = useI18n();
 
@@ -134,10 +132,7 @@ export default function BodyMeasurementsTab({
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-              {MEASUREMENT_CONFIG.filter(
-                ({ key }) =>
-                  !compact || ["waist", "chest", "hip"].includes(key),
-              ).map(({ key, label, icon }) => {
+              {MEASUREMENT_CONFIG.map(({ key, label, icon }) => {
                 const val = latest?.[key];
                 const changes = data?.measurementChanges?.[key];
                 const isShoulder = key === "shoulder";

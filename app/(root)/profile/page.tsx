@@ -203,7 +203,6 @@ export default function ProfilePage() {
       <BodyMeasurementsTab
         data={data}
         onOpenMeasurementModal={() => setMeasurementModalOpen(true)}
-        compact
       />
 
       <DeferredMount
