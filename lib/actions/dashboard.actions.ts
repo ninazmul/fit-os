@@ -28,7 +28,6 @@ type DashboardSleepLog = ISleepLog & { quality?: number | string };
 
 import { analyzeWeightTrend } from "@/lib/weight-prediction";
 import { getLocalDateString } from "@/lib/utils";
-import { getRecentFoods } from "@/lib/actions/recent-meals.actions";
 import { calculateRecommendedMacros } from "@/lib/actions/profile.actions";
 
 export async function getDashboardData(dateStr?: string) {
@@ -36,25 +35,130 @@ export async function getDashboardData(dateStr?: string) {
   const user = await currentUser();
   if (!user) return null;
 
-  const profile = (await UserProfile.findOne({
-    clerkId: user.id,
-  }).lean()) as IUserProfile | null;
+  const profile = (await UserProfile.findOne(
+    { clerkId: user.id },
+    {
+      name: 1,
+      goal: 1,
+      currentWeight: 1,
+      targetWeight: 1,
+      dailyCaloriesGoal: 1,
+      dailyProteinGoal: 1,
+      dailyCarbGoal: 1,
+      dailyFatGoal: 1,
+      dailyFiberGoal: 1,
+      waterGoalMl: 1,
+      useCustomMacros: 1,
+      gender: 1,
+      age: 1,
+      height: 1,
+      activityLevel: 1,
+      workoutDaysPerWeek: 1,
+    },
+  ).lean()) as IUserProfile | null;
   if (!profile) return { needsOnboarding: true };
 
   const today = dateStr || getLocalDateString();
   const selectedDayOfWeek = new Date(`${today}T12:00:00`).getDay();
-  const todayDataPromise = Promise.all([
-    MealLog.find({ clerkId: user.id, date: today }).lean(),
-    WeightLog.findOne({ clerkId: user.id, date: today }).lean(),
-    WaterLog.findOne({ clerkId: user.id, date: today }).lean(),
-    WorkoutLog.find({ clerkId: user.id, date: today }).lean(),
-    SleepLog.findOne({ clerkId: user.id, date: today }).lean(),
-    getRecentFoods(10),
-    WorkoutPlan.findOne(
-      { clerkId: user.id, "days.dayOfWeek": selectedDayOfWeek },
-      { "days.$": 1 },
-    ).lean(),
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now);
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const thirtyStr = getLocalDateString(thirtyDaysAgo);
+
+  const oneYearAgo = new Date(now);
+  oneYearAgo.setDate(oneYearAgo.getDate() - 365);
+  const oneYearAgoStr = getLocalDateString(oneYearAgo);
+
+  const weekDates: string[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    weekDates.push(getLocalDateString(d));
+  }
+
+  const [todayData, historyData] = await Promise.all([
+    Promise.all([
+      MealLog.find({ clerkId: user.id, date: today })
+        .select("mealType items totalCalories totalProtein totalCarbs totalFat totalFiber")
+        .lean(),
+      WeightLog.findOne({ clerkId: user.id, date: today })
+        .select("weight")
+        .lean(),
+      WaterLog.findOne({ clerkId: user.id, date: today })
+        .select("entries totalMl")
+        .lean(),
+      WorkoutLog.find({ clerkId: user.id, date: today })
+        .select("title workoutType durationMinutes caloriesBurned exercises notes")
+        .lean(),
+      SleepLog.findOne({ clerkId: user.id, date: today })
+        .select("sessions totalHours avgQuality")
+        .lean(),
+      WorkoutPlan.findOne(
+        { clerkId: user.id, "days.dayOfWeek": selectedDayOfWeek },
+        { "days.$": 1 },
+      ).lean(),
+      profile.useCustomMacros === true
+        ? Promise.resolve(null)
+        : WeightLog.findOne({ clerkId: user.id })
+            .select("weight")
+            .sort({ date: -1 })
+            .lean(),
+    ]),
+    Promise.all([
+      MealLog.find({
+        clerkId: user.id,
+        date: { $gte: weekDates[0], $lte: weekDates[6] },
+      })
+        .select("date totalCalories totalProtein")
+        .lean(),
+      WeightLog.find({
+        clerkId: user.id,
+        date: { $gte: weekDates[0], $lte: weekDates[6] },
+      })
+        .select("date weight")
+        .sort({ date: 1 })
+        .lean(),
+      WorkoutLog.find({
+        clerkId: user.id,
+        date: { $gte: weekDates[0], $lte: weekDates[6] },
+      })
+        .select("date")
+        .lean(),
+      // Streaks need only active dates, not full workout documents.
+      WorkoutLog.distinct("date", {
+        clerkId: user.id,
+        date: { $gte: oneYearAgoStr },
+      }),
+      MealLog.distinct("date", {
+        clerkId: user.id,
+        date: { $gte: oneYearAgoStr },
+      }),
+      WeightLog.find({
+        clerkId: user.id,
+        date: { $gte: thirtyStr },
+      })
+        .select("date weight")
+        .sort({ date: 1 })
+        .lean(),
+    ]),
   ]);
+  const [
+    meals,
+    weightLog,
+    waterLog,
+    workouts,
+    sleepLog,
+    workoutPlan,
+    latestWeightDoc,
+  ] = todayData as unknown as [
+      IMealLog[],
+      IWeightLog | null,
+      DashboardWaterLog | null,
+      IWorkoutLog[],
+      DashboardSleepLog | null,
+      { days?: unknown[] } | null,
+      { weight: number } | null,
+    ];
 
   const isCustom = profile.useCustomMacros === true;
   let targetCalories = profile.dailyCaloriesGoal;
@@ -64,68 +168,45 @@ export async function getDashboardData(dateStr?: string) {
   let targetFiber = profile.dailyFiberGoal;
   let targetWater = profile.waterGoalMl;
 
-  const nutritionTargetsPromise = (async () => {
-    if (!isCustom) {
-      // Use latest weight log (same as diet page's getProfileNutritionTargets)
-      // so both pages always compute identical calorie targets.
-      const latestWeightDoc = await WeightLog.findOne({ clerkId: user.id })
-        .sort({ date: -1 })
-        .lean() as { weight: number } | null;
-      const currentWeight = latestWeightDoc?.weight || profile.currentWeight;
+  if (!isCustom) {
+    const currentWeight = latestWeightDoc?.weight || profile.currentWeight;
+    const recommended = await calculateRecommendedMacros({
+      gender: profile.gender as Gender,
+      age: profile.age,
+      height: profile.height,
+      currentWeight,
+      targetWeight: profile.targetWeight,
+      activityLevel: profile.activityLevel as ActivityLevel,
+      goal: profile.goal as PrimaryGoal,
+    });
 
-      const recommended = await calculateRecommendedMacros({
-        gender: profile.gender as Gender,
-        age: profile.age,
-        height: profile.height,
-        currentWeight,
-        targetWeight: profile.targetWeight,
-        activityLevel: profile.activityLevel as ActivityLevel,
-        goal: profile.goal as PrimaryGoal,
-      });
+    targetCalories = recommended.dailyCaloriesGoal;
+    targetProtein = recommended.dailyProteinGoal;
+    targetFat = recommended.dailyFatGoal;
+    targetCarb = recommended.dailyCarbGoal;
+    targetFiber = recommended.dailyFiberGoal;
+    targetWater = recommended.waterGoalMl;
 
-      targetCalories = recommended.dailyCaloriesGoal;
-      targetProtein = recommended.dailyProteinGoal;
-      targetFat = recommended.dailyFatGoal;
-      targetCarb = recommended.dailyCarbGoal;
-      targetFiber = recommended.dailyFiberGoal;
-      targetWater = recommended.waterGoalMl;
-
-      if (
-        profile.dailyCaloriesGoal !== recommended.dailyCaloriesGoal ||
-        profile.dailyProteinGoal !== recommended.dailyProteinGoal
-      ) {
-        await UserProfile.updateOne(
-          { clerkId: user.id },
-          {
-            $set: {
-              dailyCaloriesGoal: recommended.dailyCaloriesGoal,
-              dailyProteinGoal: recommended.dailyProteinGoal,
-              dailyFatGoal: recommended.dailyFatGoal,
-              dailyCarbGoal: recommended.dailyCarbGoal,
-              dailyFiberGoal: recommended.dailyFiberGoal,
-              waterGoalMl: recommended.waterGoalMl,
-              useCustomMacros: false,
-            },
+    if (
+      profile.dailyCaloriesGoal !== recommended.dailyCaloriesGoal ||
+      profile.dailyProteinGoal !== recommended.dailyProteinGoal
+    ) {
+      await UserProfile.updateOne(
+        { clerkId: user.id },
+        {
+          $set: {
+            dailyCaloriesGoal: recommended.dailyCaloriesGoal,
+            dailyProteinGoal: recommended.dailyProteinGoal,
+            dailyFatGoal: recommended.dailyFatGoal,
+            dailyCarbGoal: recommended.dailyCarbGoal,
+            dailyFiberGoal: recommended.dailyFiberGoal,
+            waterGoalMl: recommended.waterGoalMl,
+            useCustomMacros: false,
           },
-        );
-      }
+        },
+      );
     }
-  })();
-
-  const [todayData] = await Promise.all([
-    todayDataPromise,
-    nutritionTargetsPromise,
-  ]);
-  const [meals, weightLog, waterLog, workouts, sleepLog, recentFoods, workoutPlan] =
-    todayData as unknown as [
-      IMealLog[],
-      IWeightLog | null,
-      DashboardWaterLog | null,
-      IWorkoutLog[],
-      DashboardSleepLog | null,
-      IMealItem[],
-      { days?: unknown[] } | null,
-    ];
+  }
 
   // Today's nutrition totals
   let todayCalories = 0;
@@ -225,22 +306,6 @@ export async function getDashboardData(dateStr?: string) {
       ? Math.round(sleepQualityFromSessions * 10) / 10
       : (sleepLog?.quality ?? null));
 
-  // Weekly chart data & weight logs for prediction (last 30 days)
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-  const thirtyStr = getLocalDateString(thirtyDaysAgo);
-
-  const oneYearAgo = new Date();
-  oneYearAgo.setDate(oneYearAgo.getDate() - 365);
-  const oneYearAgoStr = getLocalDateString(oneYearAgo);
-
-  const weekDates: string[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    weekDates.push(getLocalDateString(d));
-  }
-
   const [
     weekMeals,
     weekWeights,
@@ -248,39 +313,14 @@ export async function getDashboardData(dateStr?: string) {
     activeWorkoutDates,
     activeMealDates,
     monthWeights,
-  ] = await Promise.all([
-    MealLog.find({
-      clerkId: user.id,
-      date: { $gte: weekDates[0], $lte: weekDates[6] },
-    }).lean(),
-    WeightLog.find({
-      clerkId: user.id,
-      date: { $gte: weekDates[0], $lte: weekDates[6] },
-    })
-      .sort({ date: 1 })
-      .lean(),
-    WorkoutLog.find({
-      clerkId: user.id,
-      date: { $gte: weekDates[0], $lte: weekDates[6] },
-    }).lean(),
-    // Streak only needs the set of active days — `.distinct` returns unique
-    // date strings (leveraging the {clerkId, date} index) instead of streaming
-    // up to a year of full documents just to build a Set.
-    WorkoutLog.distinct("date", {
-      clerkId: user.id,
-      date: { $gte: oneYearAgoStr },
-    }),
-    MealLog.distinct("date", {
-      clerkId: user.id,
-      date: { $gte: oneYearAgoStr },
-    }),
-    WeightLog.find({
-      clerkId: user.id,
-      date: { $gte: thirtyStr },
-    })
-      .sort({ date: 1 })
-      .lean(),
-  ]);
+  ] = historyData as unknown as [
+    Array<{ date: string; totalCalories?: number; totalProtein?: number }>,
+    Array<{ date: string; weight: number }>,
+    Array<{ date: string }>,
+    string[],
+    string[],
+    Array<{ date: string; weight: number }>,
+  ];
 
   // DSA Hash Map for O(1) daily meal aggregations
   const mealNutritionByDate = new Map<
@@ -525,7 +565,6 @@ export async function getDashboardData(dateStr?: string) {
         avgQuality: todaySleepQuality,
         sessions: sleepSessions,
       },
-      recentFoods,
       charts: {
         weeklyCalories: weeklyCaloriesChart,
         weeklyWeight: weeklyWeightChart,

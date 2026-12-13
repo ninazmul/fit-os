@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export const FITOS_DATA_UPDATED_EVENT = "fitos:data-updated";
 
@@ -34,6 +34,12 @@ export function notifyDataUpdated(category: DataUpdateCategory = "all") {
 export function useDataUpdateListener(
   callback: (category?: DataUpdateCategory) => void,
 ) {
+  const callbackRef = useRef(callback);
+
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -42,12 +48,12 @@ export function useDataUpdateListener(
         category?: DataUpdateCategory;
         timestamp: number;
       }>;
-      callback(customEvent.detail?.category);
+      callbackRef.current(customEvent.detail?.category);
     };
 
     window.addEventListener(FITOS_DATA_UPDATED_EVENT, handleUpdate);
     return () => {
       window.removeEventListener(FITOS_DATA_UPDATED_EVENT, handleUpdate);
     };
-  }, [callback]);
+  }, []);
 }

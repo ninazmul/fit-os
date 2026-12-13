@@ -390,7 +390,6 @@ export default function DietPage() {
       setQuantity(1);
       setQuantityMode("multiplier");
       notifyDataUpdated("meal");
-      fetchData();
     } catch {
       toast.error(t("diet.toast.addFailed"));
     }
@@ -545,7 +544,6 @@ export default function DietPage() {
         }),
       );
       notifyDataUpdated("meal");
-      fetchData();
     } catch {
       toast.error(t("diet.toast.templateLogFailed"));
     }
@@ -596,7 +594,6 @@ export default function DietPage() {
       await deleteMealLog(mealId);
       toast.success(t("diet.toast.mealCleared"));
       notifyDataUpdated("meal");
-      fetchData();
     } catch {
       toast.error(t("diet.toast.mealDeleteFailed"));
     }
@@ -607,7 +604,6 @@ export default function DietPage() {
       await removeMealItem(mealId, itemIndex);
       toast.success(t("diet.toast.itemRemoved"));
       notifyDataUpdated("meal");
-      fetchData();
     } catch {
       toast.error(t("diet.toast.itemRemoveFailed"));
     }

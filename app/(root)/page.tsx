@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { getDashboardData } from "@/lib/actions/dashboard.actions";
 import { removeMealItem } from "@/lib/actions/meal.actions";
 import { completeWorkoutPlanDay } from "@/lib/actions/workout.actions";
@@ -111,13 +112,18 @@ const MEAL_SLOTS: {
   },
 ];
 
+const DASHBOARD_CACHE_LIMIT = 14;
+
 export default function DashboardPage() {
   const { t } = useI18n();
+  const { userId } = useAuth();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [selectedDateStr, setSelectedDateStr] =
     useState<string>(getLocalDateString());
+  const dashboardCacheRef = useRef(new Map<string, unknown>());
+  const fetchRequestRef = useRef(0);
 
   // Modal state
   const [quickLogOpen, setQuickLogOpen] = useState(false);
@@ -155,9 +161,27 @@ export default function DashboardPage() {
   // Fetch only the selected date's data directly from the DB
   const fetchDashboard = useCallback(
     async (showLoadingSpinner = false) => {
+      const requestId = ++fetchRequestRef.current;
+      const cacheKey = `${userId ?? "signed-out"}:${selectedDateStr}`;
+      const cachedData = dashboardCacheRef.current.get(cacheKey);
+
+      if (showLoadingSpinner && cachedData) {
+        setData(cachedData);
+        setLoading(false);
+      } else if (showLoadingSpinner && !cachedData) {
+        setLoading(true);
+      }
+
       try {
-        if (showLoadingSpinner) setLoading(true);
         const res = await getDashboardData(selectedDateStr);
+        if (requestId !== fetchRequestRef.current) return;
+        const cache = dashboardCacheRef.current;
+        cache.delete(cacheKey);
+        cache.set(cacheKey, res);
+        if (cache.size > DASHBOARD_CACHE_LIMIT) {
+          const oldestDate = cache.keys().next().value;
+          if (oldestDate) cache.delete(oldestDate);
+        }
         setData(res);
         if (res?.needsOnboarding) {
           setOnboardingMounted(true);
@@ -183,12 +207,14 @@ export default function DashboardPage() {
           );
         }
       } catch (err) {
-        console.error("Dashboard fetch error:", err);
+        if (requestId === fetchRequestRef.current) {
+          console.error("Dashboard fetch error:", err);
+        }
       } finally {
-        if (showLoadingSpinner) setLoading(false);
+        if (requestId === fetchRequestRef.current) setLoading(false);
       }
     },
-    [selectedDateStr],
+    [selectedDateStr, userId],
   );
 
   // Initial load on date change
@@ -231,7 +257,6 @@ export default function DashboardPage() {
       await removeMealItem(mealId, itemIdx);
       toast.success(t("dashboard.toast.itemRemoved"));
       notifyDataUpdated("meal");
-      await fetchDashboard(false);
     } catch {
       toast.error(t("dashboard.toast.removeItemFailed"));
     } finally {
@@ -293,7 +318,6 @@ export default function DashboardPage() {
       );
       setWorkoutCardOpen(false);
       notifyDataUpdated("workout");
-      await fetchDashboard(false);
     } catch {
       toast.error(t("dashboard.toast.completeWorkoutFailed"));
     } finally {
@@ -409,7 +433,6 @@ export default function DashboardPage() {
           setQuickWorkoutOpen(open);
         }}
         dateStr={selectedDateStr}
-        onCompleted={() => fetchDashboard(false)}
       />
     )}
     {searchMounted && (
@@ -421,7 +444,6 @@ export default function DashboardPage() {
         }}
         defaultMealSlot={searchMealSlot}
         dateStr={selectedDateStr}
-        onCompleted={() => fetchDashboard(false)}
       />
     )}
     {barcodeOpen && (
@@ -430,10 +452,6 @@ export default function DashboardPage() {
         onOpenChange={setBarcodeOpen}
         dateStr={selectedDateStr}
         defaultMealType={currentSuggestedSlot}
-        onLogged={async () => {
-          notifyDataUpdated("meal");
-          await fetchDashboard(false);
-        }}
       />
     )}
 

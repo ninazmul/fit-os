@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   getWeightHistory,
   getWeightStats,
@@ -12,6 +12,11 @@ import {
   removeSleepSession,
 } from "@/lib/actions/water-sleep.actions";
 import { getUserProfile } from "@/lib/actions/profile.actions";
+import {
+  notifyDataUpdated,
+  useDataUpdateListener,
+  type DataUpdateCategory,
+} from "@/lib/events";
 import {
   generateAIProgressAudit,
   type AIProgressAuditData,
@@ -111,6 +116,7 @@ export default function ProgressSection({
   const [quality, setQuality] = useState<number>(4);
   const [sleepNotes, setSleepNotes] = useState("");
   const [sleepRemoving, setSleepRemoving] = useState<string | null>(null);
+  const fetchRequestRef = useRef(0);
 
   const todayStr = getLocalDateString();
 
@@ -127,49 +133,57 @@ export default function ProgressSection({
   };
 
   const fetchData = useCallback(async () => {
+    const requestId = ++fetchRequestRef.current;
     try {
       setLoading(true);
-      const auditRequest = compact
-        ? Promise.resolve(null)
-        : generateAIProgressAudit();
-      const [wHist, wStats, sLogs, userProf, aiAudit] = await Promise.allSettled([
+      const [wHist, wStats, sLogs, userProf] = await Promise.allSettled([
         getWeightHistory(60),
         getWeightStats(),
         getSleepHistory(14),
         getUserProfile(),
-        auditRequest,
       ]);
+      if (requestId !== fetchRequestRef.current) return;
       if (wHist.status === "fulfilled") setWeightHistory(wHist.value ?? []);
       if (wStats.status === "fulfilled") setWeightStats(wStats.value);
       if (sLogs.status === "fulfilled") setSleepLogs(sLogs.value ?? []);
       if (userProf.status === "fulfilled") setProfile(userProf.value);
-      if (aiAudit.status === "fulfilled" && aiAudit.value)
-        setAiProgressData(aiAudit.value);
-      [wHist, wStats, sLogs, userProf, aiAudit].forEach((result) => {
+      [wHist, wStats, sLogs, userProf].forEach((result) => {
         if (result.status === "rejected") {
           console.error("Error loading progress data:", result.reason);
         }
       });
     } finally {
-      setLoading(false);
+      if (requestId === fetchRequestRef.current) setLoading(false);
     }
-  }, [compact]);
+  }, []);
 
-  const refreshAIProgress = async () => {
+  const refreshAIProgress = useCallback(async () => {
     try {
       setAiProgressLoading(true);
       const aiAudit = await generateAIProgressAudit();
       setAiProgressData(aiAudit);
-    } catch {
-      // silent fail — keep previous data
+    } catch (error) {
+      console.error("Error loading AI progress audit:", error);
     } finally {
       setAiProgressLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    void fetchData().then(() => {
+      if (!compact) void refreshAIProgress();
+    });
+  }, [compact, fetchData, refreshAIProgress]);
+
+  const handleDataUpdate = useCallback(
+    (category?: DataUpdateCategory) => {
+      if (category === "weight" || category === "sleep" || category === "all") {
+        void fetchData();
+      }
+    },
+    [fetchData],
+  );
+  useDataUpdateListener(handleDataUpdate);
 
   const handleSaveWeight = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,7 +198,7 @@ export default function ProgressSection({
       setWeightModalOpen(false);
       setWeightVal("");
       setWeightNotes("");
-      fetchData();
+      notifyDataUpdated("weight");
     } catch {
       toast.error(t("progress.toast.weightLogFailed"));
     }
@@ -206,7 +220,7 @@ export default function ProgressSection({
       toast.success(t("progress.toast.sleepLogged"));
       setSleepModalOpen(false);
       setSleepNotes("");
-      fetchData();
+      notifyDataUpdated("sleep");
     } catch {
       toast.error(t("progress.toast.sleepSaveFailed"));
     }
@@ -220,7 +234,7 @@ export default function ProgressSection({
       setSleepRemoving(`${date}-${sessionIndex}`);
       await removeSleepSession(sessionIndex, date);
       toast.success(t("progress.toast.sessionRemoved"));
-      fetchData();
+      notifyDataUpdated("sleep");
     } catch {
       toast.error(t("progress.toast.sessionRemoveFailed"));
     } finally {

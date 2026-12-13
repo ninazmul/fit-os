@@ -210,7 +210,11 @@ export async function generateDeepAIAnalytics(): Promise<AIAnalyticsData> {
   const user = await currentUser();
   if (!user) throw new Error("Unauthorized");
 
-  const profile = (await UserProfile.findOne({ clerkId: user.id }).lean()) as IUserProfile | null;
+  const profile = (await UserProfile.findOne({ clerkId: user.id })
+    .select(
+      "name gender age height currentWeight targetWeight goal dailyCaloriesGoal dailyProteinGoal waterGoalMl workoutDaysPerWeek",
+    )
+    .lean()) as IUserProfile | null;
   if (!profile) throw new Error("Profile not found");
 
   const today = new Date();
@@ -219,12 +223,27 @@ export async function generateDeepAIAnalytics(): Promise<AIAnalyticsData> {
   const startStr = getLocalDateString(fourteenDaysAgo);
 
   const [meals, weights, waterLogs, workouts, sleepLogs, measurements] = await Promise.all([
-    MealLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
-    WeightLog.find({ clerkId: user.id, date: { $gte: startStr } }).sort({ date: 1 }).lean(),
-    WaterLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
-    WorkoutLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
-    SleepLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
-    BodyMeasurement.find({ clerkId: user.id }).sort({ date: -1 }).limit(5).lean(),
+    MealLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date totalCalories totalProtein totalCarbs totalFat")
+      .lean(),
+    WeightLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date weight")
+      .sort({ date: 1 })
+      .lean(),
+    WaterLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date totalMl amountMl entries")
+      .lean(),
+    WorkoutLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date durationMinutes caloriesBurned")
+      .lean(),
+    SleepLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date totalHours quality sessions")
+      .lean(),
+    BodyMeasurement.find({ clerkId: user.id })
+      .select("date waist chest hip neck shoulder arm forearm thigh calf")
+      .sort({ date: -1 })
+      .limit(5)
+      .lean(),
   ]);
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || process.env.GOOGLE_API_KEY;

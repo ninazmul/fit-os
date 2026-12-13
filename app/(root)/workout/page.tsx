@@ -625,7 +625,6 @@ export default function WorkoutPage() {
       await saveDayCompletion(todayPlanDay._id, completed);
       toast.success(t("workout.today.saved"));
       notifyDataUpdated("workout");
-      await fetchData();
     } catch {
       toast.error(t("workout.toast.dayCompleteFailed"));
     } finally {
@@ -991,7 +990,6 @@ export default function WorkoutPage() {
       );
       notifyDataUpdated("workout");
       setCompletionOpen(false);
-      await fetchData();
     } catch {
       toast.error(t("workout.toast.dayCompleteFailed"));
     } finally {
@@ -1038,7 +1036,6 @@ export default function WorkoutPage() {
       toast.success(t("workout.toast.logged"));
       notifyDataUpdated("workout");
       setModalOpen(false);
-      fetchData();
     } catch {
       toast.error(t("workout.toast.logFailed"));
     }
@@ -1049,7 +1046,6 @@ export default function WorkoutPage() {
       await deleteWorkoutLog(id);
       toast.success(t("workout.toast.deleted"));
       notifyDataUpdated("workout");
-      fetchData();
     } catch {
       toast.error(t("workout.toast.deleteFailed"));
     }
@@ -1081,7 +1077,6 @@ export default function WorkoutPage() {
         date: getLocalDateString(),
       });
       notifyDataUpdated("workout");
-      await fetchData();
     } catch {
       toast.error(t("workout.prs.addFailed"));
     } finally {
@@ -1094,7 +1089,6 @@ export default function WorkoutPage() {
       await deletePersonalRecord(id);
       toast.success(t("workout.prs.deleted"));
       notifyDataUpdated("workout");
-      await fetchData();
     } catch {
       toast.error(t("workout.prs.deleteFailed"));
     }

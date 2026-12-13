@@ -102,26 +102,31 @@ export async function getFullProfileHealthMetrics() {
       .sort({ date: 1 })
       .lean() as Promise<IBodyMeasurement | null>,
     BodyMeasurement.find({ clerkId: user.id })
+      .select("date waist chest hip neck shoulder arm forearm thigh calf")
       .sort({ date: -1 })
       .skip(1)
       .limit(1)
       .lean() as unknown as Promise<IBodyMeasurement[]>,
     WeightLog.findOne({ clerkId: user.id })
+      .select("weight date")
       .sort({ date: -1 })
       .lean() as unknown as Promise<{ weight: number; date: string } | null>,
     WeightLog.findOne({ clerkId: user.id })
+      .select("weight date")
       .sort({ date: 1 })
       .lean() as unknown as Promise<{ weight: number; date: string } | null>,
     WeightLog.find({ clerkId: user.id, date: { $gte: fourteenDaysAgoStr } })
+      .select("weight date")
       .sort({ date: 1 })
       .lean() as unknown as Promise<Array<{ weight: number; date: string }>>,
     MealLog.find({ clerkId: user.id, date: { $gte: fourteenDaysAgoStr } })
+      .select("totalCalories date")
       .lean() as unknown as Promise<Array<{ totalCalories: number; date: string }>>,
     WorkoutLog.countDocuments({
       clerkId: user.id,
       date: { $gte: startOfWeekStr },
     }),
-    WorkoutPlan.findOne({ clerkId: user.id }).lean(),
+    WorkoutPlan.findOne({ clerkId: user.id }).select("_id").lean(),
   ]);
 
   const previousMeasurement = previousMeasurements?.[0] || null;

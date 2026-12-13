@@ -19,7 +19,11 @@ export async function generateInsights(todayDateStr?: string): Promise<AIInsight
 
   const profile = (await UserProfile.findOne({
     clerkId: user.id,
-  }).lean()) as IUserProfile | null;
+  })
+    .select(
+      "dailyProteinGoal dailyCaloriesGoal goal targetWeight waterGoalMl workoutDaysPerWeek",
+    )
+    .lean()) as IUserProfile | null;
   if (!profile) return [];
 
   const today = new Date();
@@ -30,13 +34,21 @@ export async function generateInsights(todayDateStr?: string): Promise<AIInsight
 
   // Fetch last 7 days of data
   const [meals, weights, waterLogs, workouts, sleepLogs] = await Promise.all([
-    MealLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
+    MealLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date totalProtein totalCalories")
+      .lean(),
     WeightLog.find({ clerkId: user.id, date: { $gte: startStr } }).sort({
       date: 1,
-    }).lean(),
-    WaterLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
-    WorkoutLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
-    SleepLog.find({ clerkId: user.id, date: { $gte: startStr } }).lean(),
+    }).select("date weight").lean(),
+    WaterLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date totalMl amountMl entries")
+      .lean(),
+    WorkoutLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date")
+      .lean(),
+    SleepLog.find({ clerkId: user.id, date: { $gte: startStr } })
+      .select("date totalHours sessions")
+      .lean(),
   ]);
 
   const insights: AIInsight[] = [];
