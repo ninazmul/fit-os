@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useI18n } from "@/components/shared/I18nProvider";
+import { cn } from "@/lib/utils";
 
 /** NutriBD personal-coaching line (international format, digits only). */
 const WHATSAPP_NUMBER = "8801580845746";
@@ -39,7 +40,11 @@ const planItems = [
  * A tap opens a short explainer, then hands off to WhatsApp with a
  * pre-filled message so the visitor never has to type anything.
  */
-export default function SupportWhatsApp() {
+export default function SupportWhatsApp({
+  placement = "default",
+}: {
+  placement?: "default" | "app";
+}) {
   const { t } = useI18n();
 
   const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -52,7 +57,12 @@ export default function SupportWhatsApp() {
         <button
           type="button"
           aria-label={t("support.buttonAria")}
-          className="fixed bottom-5 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/30 ring-1 ring-black/5 transition-transform hover:scale-105 active:scale-95 sm:bottom-8 sm:right-7"
+          className={cn(
+            "fixed z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl shadow-[#25D366]/30 ring-1 ring-black/5 transition-transform hover:scale-105 active:scale-95",
+            placement === "app"
+              ? "bottom-24 right-4 sm:right-7 md:bottom-8"
+              : "bottom-5 right-4 sm:bottom-8 sm:right-7",
+          )}
         >
           <span
             aria-hidden="true"

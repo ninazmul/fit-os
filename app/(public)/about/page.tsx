@@ -17,6 +17,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import SupportWhatsApp from "@/components/landing/SupportWhatsApp";
 import { useI18n } from "@/components/shared/I18nProvider";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
@@ -290,6 +291,7 @@ export default function AboutPage() {
 
       {/* Footer Ad Slot */}
       <AdUnit size="auto" maxWidth="970px" />
+      <SupportWhatsApp />
     </div>
   );
 }

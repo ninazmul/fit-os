@@ -81,7 +81,10 @@ export default function ProfilePage() {
           getGoalCelebrationStats(),
           getGoalHistory(),
         ]);
-      if (profileData.status === "fulfilled") setData(profileData.value);
+      if (profileData.status === "fulfilled") {
+        setData(profileData.value);
+        if (!profileData.value) setOnboardingOpen(true);
+      }
       if (aiData.status === "fulfilled") setAiAssessment(aiData.value);
       if (goalStats.status === "fulfilled") setCelebrationStats(goalStats.value);
       if (goalMilestones.status === "fulfilled")
