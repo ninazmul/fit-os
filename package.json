@@ -46,6 +46,7 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
+    "terser": "^5.51.3",
     "@rollup/plugin-terser": {
       "serialize-javascript": "^7.1.4"
     },
