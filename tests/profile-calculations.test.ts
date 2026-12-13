@@ -3,12 +3,7 @@ import assert from "node:assert/strict";
 import {
   calcBMR,
   calcTDEE,
-  calcBMI,
   calcBodyFatPercentage,
-  calcFatMass,
-  calcLeanBodyMass,
-  calcWaistToHipRatio,
-  calcWaistToHeightRatio,
   calcWeightProgress,
   calcRecommendedProtein,
   evaluateCalorieAdjustment,
