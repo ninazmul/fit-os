@@ -18,7 +18,8 @@ import "./globals.css";
 
 const ADSENSE_CLIENT_ID =
   process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-1213821838926371";
-const ENABLE_ADSENSE = !!ADSENSE_CLIENT_ID;
+const ADSENSE_SLOT_ID = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ID?.trim();
+const ENABLE_ADSENSE = Boolean(ADSENSE_CLIENT_ID && ADSENSE_SLOT_ID);
 
 const inter = Inter({
   subsets: ["latin"],
