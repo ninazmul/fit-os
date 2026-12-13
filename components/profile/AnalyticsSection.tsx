@@ -130,7 +130,11 @@ function ScoreRing({
   );
 }
 
-export default function AnalyticsSection() {
+export default function AnalyticsSection({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
   const { t } = useI18n();
 
   const [insights, setInsights] = useState<AIInsight[]>([]);
@@ -200,6 +204,81 @@ export default function AnalyticsSection() {
       : s >= 70
         ? "hsl(48, 96%, 53%)"
         : "hsl(0, 84%, 60%)";
+
+  if (compact) {
+    const compactScores = aiData
+      ? [
+          { label: t("analytics.nutrition"), value: aiData.scoreBreakdown.nutrition },
+          { label: t("analytics.workouts"), value: aiData.scoreBreakdown.workouts },
+          { label: t("analytics.recovery"), value: aiData.scoreBreakdown.recovery },
+          { label: t("analytics.hydration"), value: aiData.scoreBreakdown.hydration },
+        ]
+      : [];
+
+    return (
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-base font-black">{t("analytics.healthInsights")}</h2>
+          <Button
+            onClick={refreshAI}
+            size="sm"
+            variant="outline"
+            disabled={aiLoading}
+            className="rounded-xl gap-1.5 text-xs font-bold"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${aiLoading ? "animate-spin" : ""}`}
+            />
+            {aiLoading ? t("analytics.analysing") : t("analytics.refresh")}
+          </Button>
+        </div>
+
+        {loading ? (
+          <div className="glass-card h-36 animate-pulse rounded-2xl border border-border/50" />
+        ) : aiData ? (
+          <div className="glass-card space-y-4 rounded-2xl border border-primary/20 p-4 sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-full border-4 text-center"
+                style={{ borderColor: scoreGradeColor(aiData.healthScore) }}
+              >
+                <span className="text-xl font-black leading-none">
+                  {aiData.healthScore}
+                </span>
+                <span className="text-[8px] font-bold text-muted-foreground">
+                  {t("analytics.score")}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold">
+                  {localizedAI?.healthGrade ?? aiData.healthGrade}
+                </p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  {localizedAI?.executiveSummary ?? aiData.executiveSummary}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {compactScores.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="rounded-xl bg-muted/40 px-3 py-2 text-center"
+                >
+                  <p className="text-lg font-black">{value}</p>
+                  <p className="text-[10px] text-muted-foreground">{label}</p>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        ) : (
+          <div className="glass-card rounded-2xl border border-border/50 p-5 text-sm text-muted-foreground">
+            {t("analytics.emptyInsights")}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-8">

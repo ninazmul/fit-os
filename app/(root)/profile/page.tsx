@@ -20,22 +20,14 @@ import OnboardingModal from "@/components/shared/OnboardingModal";
 import BodyMeasurementModal from "@/components/shared/BodyMeasurementModal";
 import GoalTargetsEditorModal from "@/components/profile/GoalTargetsEditorModal";
 import GoalCelebrationModal from "@/components/profile/GoalCelebrationModal";
-import ProfileBentoHero from "@/components/profile/ProfileBentoHero";
 import VitalsTargetsTab from "@/components/profile/VitalsTargetsTab";
 import BodyMeasurementsTab from "@/components/profile/BodyMeasurementsTab";
 import AICoachMilestonesTab from "@/components/profile/AICoachMilestonesTab";
 import ProgressSection from "@/components/profile/ProgressSection";
 import AnalyticsSection from "@/components/profile/AnalyticsSection";
 
-import {
-  Activity,
-  Ruler,
-  Brain,
-  TrendingUp,
-  BarChart3,
-  Sparkles,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Trophy } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
 import type { IGoalHistory } from "@/types/fitness";
 
@@ -46,15 +38,11 @@ const AdUnit = dynamic(() => import("@/components/shared/AdUnit"), {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type HealthData = any;
 
-type ProfileTab = "vitals" | "measurements" | "ai-coach" | "progress" | "analytics";
-
 export default function ProfilePage() {
-  const { locale } = useI18n();
+  const { t } = useI18n();
   const { user: clerkUser } = useUser();
-  const avatarUrl = clerkUser?.imageUrl;
   const [data, setData] = useState<HealthData>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<ProfileTab>("vitals");
 
   // Modals state
   const [onboardingOpen, setOnboardingOpen] = useState(false);
@@ -130,43 +118,6 @@ export default function ProfilePage() {
 
   const profile = data?.profile;
   const latest = data?.latestMeasurements;
-  const isBn = locale === "bn";
-
-  const tabsList = [
-    {
-      id: "vitals" as ProfileTab,
-      label: isBn ? "স্বাস্থ্য ও টার্গেট" : "Vitals & Targets",
-      icon: Activity,
-    },
-    {
-      id: "measurements" as ProfileTab,
-      label: isBn ? "শরীরের মাপ" : "Body Measurements",
-      icon: Ruler,
-      count: latest
-        ? Object.keys(latest).filter(
-            (k) => k !== "_id" && k !== "clerkId" && k !== "date",
-          ).length
-        : undefined,
-    },
-    {
-      id: "ai-coach" as ProfileTab,
-      label: isBn ? "এআই কোচ ও মাইলস্টোন" : "AI Coach & Milestones",
-      icon: Brain,
-      hasGemini: true,
-      count: milestoneHistory.length > 0 ? milestoneHistory.length : undefined,
-    },
-    {
-      id: "progress" as ProfileTab,
-      label: isBn ? "প্রগতি ও ঘুম" : "Progress & Sleep",
-      icon: TrendingUp,
-    },
-    {
-      id: "analytics" as ProfileTab,
-      label: isBn ? "বিশ্লেষণ" : "Analytics",
-      icon: BarChart3,
-      hasGemini: true,
-    },
-  ];
 
   if (loading && !data) {
     return (
@@ -184,7 +135,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="mx-auto max-w-5xl space-y-6 pb-12 sm:space-y-8">
       {/* Modals */}
       <OnboardingModal
         open={onboardingOpen}
@@ -216,102 +167,72 @@ export default function ProfilePage() {
         />
       )}
 
-      {/* 1. Bento Profile Hero: Identity, Quick Actions, Weight Journey */}
-      <ProfileBentoHero
+      <header className="flex items-center justify-between gap-4 rounded-3xl border border-border/50 bg-card/70 p-4 shadow-sm sm:p-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-black text-primary">
+            {(profile?.name ||
+              clerkUser?.fullName ||
+              t("profile.defaultName"))
+              .charAt(0)
+              .toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-black sm:text-xl">
+              {profile?.name || clerkUser?.fullName || t("profile.defaultName")}
+            </h1>
+            <p className="text-xs text-muted-foreground">{t("nav.profile")}</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {celebrationStats?.isGoalAchieved && (
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              onClick={() => setCelebrationModalOpen(true)}
+              aria-label={t("profile.celebration.viewCelebration")}
+              title={t("profile.celebration.viewCelebration")}
+              className="rounded-xl"
+            >
+              <Trophy className="h-4 w-4 text-amber-500" />
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setOnboardingOpen(true)}
+            className="rounded-xl text-xs font-bold"
+          >
+            {t("profile.actions.editProfile")}
+          </Button>
+        </div>
+      </header>
+
+      <VitalsTargetsTab
         data={data}
-        avatarUrl={avatarUrl}
-        celebrationStats={celebrationStats}
-        onOpenOnboarding={() => setOnboardingOpen(true)}
         onOpenGoalModal={() => setGoalModalOpen(true)}
-        onOpenMeasurementModal={() => setMeasurementModalOpen(true)}
-        onOpenCelebrationModal={() => setCelebrationModalOpen(true)}
+        onOpenOnboarding={() => setOnboardingOpen(true)}
+        compact
       />
 
-      {/* 2. Responsive Sticky Segmented Tabs Navigation */}
-      <div className="sticky top-14 sm:top-16 z-30 -mx-1 px-1 py-1.5 bg-background/80 backdrop-blur-md">
-        <nav
-          role="tablist"
-          aria-label="Profile Sections"
-          className="flex items-center gap-1 sm:gap-1.5 p-1 rounded-2xl bg-muted/50 border border-border/40 overflow-x-auto no-scrollbar shadow-2xs"
-        >
-          {tabsList.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={isActive}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 shrink-0",
-                  isActive
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/70",
-                )}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && (
-                  <span
-                    className={cn(
-                      "text-[10px] px-1.5 py-0.2 rounded-full font-black leading-none",
-                      isActive
-                        ? "bg-primary-foreground/20 text-primary-foreground"
-                        : "bg-muted text-muted-foreground",
-                    )}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-                {tab.hasGemini && (
-                  <span
-                    className={cn(
-                      "text-[9px] px-1.5 py-0.2 rounded-full font-black leading-none flex items-center gap-0.5",
-                      isActive
-                        ? "bg-primary-foreground/20 text-primary-foreground"
-                        : "bg-purple-500/15 text-purple-600 dark:text-purple-400",
-                    )}
-                  >
-                    <Sparkles className="w-2.5 h-2.5" /> AI
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+      <BodyMeasurementsTab
+        data={data}
+        onOpenMeasurementModal={() => setMeasurementModalOpen(true)}
+        compact
+      />
 
-      {/* 3. High-Signal Tab Content Views */}
-      {activeTab === "vitals" && (
-        <VitalsTargetsTab
-          data={data}
-          onOpenGoalModal={() => setGoalModalOpen(true)}
-          onOpenOnboarding={() => setOnboardingOpen(true)}
-        />
-      )}
+      <AICoachMilestonesTab
+        data={data}
+        aiAssessment={aiAssessment}
+        aiAssessmentLoading={aiAssessmentLoading}
+        onRefreshAIAssessment={refreshAIAssessment}
+        milestoneHistory={milestoneHistory}
+        compact
+      />
 
-      {activeTab === "measurements" && (
-        <BodyMeasurementsTab
-          data={data}
-          onOpenMeasurementModal={() => setMeasurementModalOpen(true)}
-        />
-      )}
+      <ProgressSection compact />
 
-      {activeTab === "ai-coach" && (
-        <AICoachMilestonesTab
-          data={data}
-          aiAssessment={aiAssessment}
-          aiAssessmentLoading={aiAssessmentLoading}
-          onRefreshAIAssessment={refreshAIAssessment}
-          milestoneHistory={milestoneHistory}
-        />
-      )}
-
-      {activeTab === "progress" && <ProgressSection />}
-
-      {activeTab === "analytics" && <AnalyticsSection />}
+      <AnalyticsSection compact />
 
       {/* Footer Ad */}
       <div className="pt-2">

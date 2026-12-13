@@ -24,12 +24,14 @@ interface VitalsTargetsTabProps {
   data: any;
   onOpenGoalModal: () => void;
   onOpenOnboarding: () => void;
+  compact?: boolean;
 }
 
 export default function VitalsTargetsTab({
   data,
   onOpenGoalModal,
   onOpenOnboarding,
+  compact = false,
 }: VitalsTargetsTabProps) {
   const { t, locale } = useI18n();
   const isBn = locale === "bn";
@@ -54,6 +56,67 @@ export default function VitalsTargetsTab({
       carbsPct = Math.min(100, (cCal / totalCal) * 100);
       fatPct = Math.min(100, (fCal / totalCal) * 100);
     }
+  }
+
+  if (compact) {
+    return (
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-base font-black">{t("profile.targets.title")}</h2>
+          <Button
+            size="sm"
+            onClick={onOpenGoalModal}
+            className="rounded-xl text-xs font-bold gap-1.5"
+          >
+            <Sliders className="h-3.5 w-3.5" />
+            {t("profile.actions.adjustTargets")}
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <StatCard
+            title={t("profile.metric.currentWeight")}
+            value={profile?.currentWeight ?? "--"}
+            unit="kg"
+            subtitle={t("profile.metric.targetSubtitle", {
+              value: profile?.targetWeight ?? "--",
+            })}
+            icon={Scale}
+            variant="purple"
+          />
+          <StatCard
+            title={t("profile.metric.bmi")}
+            value={metrics?.bmi ?? "--"}
+            subtitle={metrics?.bmiCategory?.label}
+            icon={Heart}
+            variant="orange"
+          />
+          <StatCard
+            title={t("profile.targets.calories")}
+            value={macros?.dailyCaloriesGoal ?? profile?.dailyCaloriesGoal ?? "--"}
+            unit="kcal"
+            subtitle={t("profile.targets.dailyTarget")}
+            icon={Flame}
+            variant="orange"
+          />
+          <StatCard
+            title={t("profile.targets.protein")}
+            value={macros?.dailyProteinGoal ?? profile?.dailyProteinGoal ?? "--"}
+            unit="g"
+            subtitle={t("profile.targets.musclePreservation")}
+            icon={Target}
+            variant="green"
+          />
+          <StatCard
+            title={t("profile.targets.water")}
+            value={macros?.waterGoalMl ?? profile?.waterGoalMl ?? "--"}
+            unit="ml"
+            subtitle={t("profile.targets.dailyTarget")}
+            icon={ShieldCheck}
+            variant="blue"
+          />
+        </div>
+      </section>
+    );
   }
 
   return (

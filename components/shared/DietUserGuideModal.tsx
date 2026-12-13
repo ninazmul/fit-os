@@ -187,6 +187,11 @@ const GUIDE_TABS: GuideTab[] = [
         titleKey: "guide.overview.c5.title",
         bodyKey: "guide.overview.c5.body",
       },
+      {
+        icon: HelpCircle,
+        titleKey: "guide.overview.c6.title",
+        bodyKey: "guide.overview.c6.body",
+      },
     ],
     stepsHeadingKey: "guide.overview.stepsHeading",
     steps: [

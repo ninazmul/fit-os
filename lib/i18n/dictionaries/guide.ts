@@ -53,6 +53,9 @@ export const guideEn: Record<string, string> = {
   "guide.overview.c5.title": "Free tools before you sign up",
   "guide.overview.c5.body":
     "The public welcome page shows quick demo videos and fully working BMI, BMR, TDEE and body-fat calculators — anyone can use them without an account, then create a free account when ready to track daily.",
+  "guide.overview.c6.title": "Personal coaching on WhatsApp",
+  "guide.overview.c6.body":
+    "Tap the floating WhatsApp button on the landing page, About page or anywhere in the app to view the paid coaching offer and start a chat.",
   "guide.overview.stepsHeading": "Your daily loop",
   "guide.overview.s1.title": "Check today's numbers",
   "guide.overview.s1.body":
@@ -339,6 +342,9 @@ export const guideBn: Record<string, string> = {
   "guide.overview.c5.title": "সাইন আপের আগেই ফ্রি টুলস",
   "guide.overview.c5.body":
     "পাবলিক ওয়েলকাম পেজে ছোট ডেমো ভিডিও এবং সম্পূর্ণ কার্যকর BMI, BMR, TDEE ও বডি-ফ্যাট ক্যালকুলেটর আছে — অ্যাকাউন্ট ছাড়াই যে কেউ ব্যবহার করতে পারবে, আর প্রতিদিন ট্র্যাক করতে চাইলে ফ্রি অ্যাকাউন্ট খুলতে পারবে।",
+  "guide.overview.c6.title": "হোয়াটসঅ্যাপে ব্যক্তিগত কোচিং",
+  "guide.overview.c6.body":
+    "ল্যান্ডিং পেজ, About পেজ বা অ্যাপের যেকোনো জায়গার ভাসমান WhatsApp বাটনে চাপ দিয়ে পেইড কোচিং অফার দেখুন এবং চ্যাট শুরু করুন।",
   "guide.overview.stepsHeading": "আপনার দৈনিক রুটিন",
   "guide.overview.s1.title": "আজকের সংখ্যা দেখুন",
   "guide.overview.s1.body":

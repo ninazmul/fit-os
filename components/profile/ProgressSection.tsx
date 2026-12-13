@@ -19,7 +19,6 @@ import {
 import StatCard from "@/components/shared/StatCard";
 import { useI18n } from "@/components/shared/I18nProvider";
 import { useDynamicTranslation } from "@/lib/i18n/use-dynamic-translation";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -78,7 +77,11 @@ type SleepLogItem = Partial<{
   avgQuality: number;
 };
 
-export default function ProgressSection() {
+export default function ProgressSection({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
   const { t } = useI18n();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [weightHistory, setWeightHistory] = useState<any[]>([]);
@@ -126,21 +129,22 @@ export default function ProgressSection() {
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      // allSettled so one failing call (e.g. the AI audit) never nulls out the
-      // weight/sleep data — each result is applied independently.
-      const [wHist, wStats, sLogs, userProf, aiAudit] =
-        await Promise.allSettled([
-          getWeightHistory(60),
-          getWeightStats(),
-          getSleepHistory(14),
-          getUserProfile(),
-          generateAIProgressAudit(),
-        ]);
+      const auditRequest = compact
+        ? Promise.resolve(null)
+        : generateAIProgressAudit();
+      const [wHist, wStats, sLogs, userProf, aiAudit] = await Promise.allSettled([
+        getWeightHistory(60),
+        getWeightStats(),
+        getSleepHistory(14),
+        getUserProfile(),
+        auditRequest,
+      ]);
       if (wHist.status === "fulfilled") setWeightHistory(wHist.value ?? []);
       if (wStats.status === "fulfilled") setWeightStats(wStats.value);
       if (sLogs.status === "fulfilled") setSleepLogs(sLogs.value ?? []);
       if (userProf.status === "fulfilled") setProfile(userProf.value);
-      if (aiAudit.status === "fulfilled") setAiProgressData(aiAudit.value);
+      if (aiAudit.status === "fulfilled" && aiAudit.value)
+        setAiProgressData(aiAudit.value);
       [wHist, wStats, sLogs, userProf, aiAudit].forEach((result) => {
         if (result.status === "rejected") {
           console.error("Error loading progress data:", result.reason);
@@ -149,7 +153,7 @@ export default function ProgressSection() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [compact]);
 
   const refreshAIProgress = async () => {
     try {
@@ -242,7 +246,8 @@ export default function ProgressSection() {
   return (
     <div className="space-y-6">
       {/* Section toolbar: AI audit refresh (relocated from the old page header) */}
-      <div className="flex items-center justify-end">
+      {!compact && (
+        <div className="flex items-center justify-end">
         <Button
           onClick={refreshAIProgress}
           size="sm"
@@ -257,10 +262,11 @@ export default function ProgressSection() {
             ? t("progress.actions.analysing")
             : t("progress.actions.refreshAudit")}
         </Button>
-      </div>
+        </div>
+      )}
 
       {/* AI Progress Banner */}
-      {aiProgressData && (
+      {!compact && aiProgressData && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Trajectory Card */}
           <div className="glass-card p-5 rounded-3xl border border-primary/20 space-y-3 md:col-span-1">
@@ -511,25 +517,8 @@ export default function ProgressSection() {
         />
       </div>
 
-      {/* Tabs */}
-      <Tabs defaultValue="weight" className="space-y-4">
-        <TabsList className="glass-card border border-border/50 p-1 rounded-2xl">
-          <TabsTrigger
-            value="weight"
-            className="rounded-xl text-xs font-semibold"
-          >
-            {t("progress.tabs.weight")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="sleep"
-            className="rounded-xl text-xs font-semibold"
-          >
-            {t("progress.tabs.sleep")}
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Tab 1: Weight */}
-        <TabsContent value="weight" className="space-y-5">
+      <div className="space-y-8">
+        <section className="space-y-5">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <h2 className="text-lg font-bold">
@@ -563,7 +552,7 @@ export default function ProgressSection() {
           )}
 
           {/* Journey Rail: Start → Now → Target */}
-          {(() => {
+          {!compact && (() => {
             const startW =
               weightHistory.length > 0
                 ? Number(weightHistory[0]?.weight)
@@ -800,7 +789,7 @@ export default function ProgressSection() {
           </div>
 
           {/* Rich history table */}
-          {weightHistory.length > 0 && (
+          {!compact && weightHistory.length > 0 && (
             <div className="glass-card p-5 rounded-3xl border border-border/50 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold">
@@ -912,10 +901,9 @@ export default function ProgressSection() {
               </div>
             </div>
           )}
-        </TabsContent>
+        </section>
 
-        {/* Tab 2: Sleep Log */}
-        <TabsContent value="sleep" className="space-y-4">
+        <section className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">{t("progress.sleep.title")}</h2>
             <Button
@@ -1098,8 +1086,8 @@ export default function ProgressSection() {
                 );
               })}
           </div>
-        </TabsContent>
-      </Tabs>
+        </section>
+      </div>
 
       {/* Log Weight Dialog */}
       <Dialog open={weightModalOpen} onOpenChange={setWeightModalOpen}>

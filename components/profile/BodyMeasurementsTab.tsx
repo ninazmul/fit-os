@@ -1,14 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Ruler,
-  Calendar,
-  Plus,
-  ChevronDown,
-  ChevronUp,
-  Sparkles,
-} from "lucide-react";
+import { Ruler, Calendar, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/components/shared/I18nProvider";
@@ -77,15 +69,15 @@ interface BodyMeasurementsTabProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any;
   onOpenMeasurementModal: () => void;
+  compact?: boolean;
 }
 
 export default function BodyMeasurementsTab({
   data,
   onOpenMeasurementModal,
+  compact = false,
 }: BodyMeasurementsTabProps) {
-  const { t, locale } = useI18n();
-  const isBn = locale === "bn";
-  const [protocolOpen, setProtocolOpen] = useState(false);
+  const { t } = useI18n();
 
   const latest = data?.latestMeasurements;
 
@@ -142,7 +134,10 @@ export default function BodyMeasurementsTab({
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-              {MEASUREMENT_CONFIG.map(({ key, label, icon }) => {
+              {MEASUREMENT_CONFIG.filter(
+                ({ key }) =>
+                  !compact || ["waist", "chest", "hip"].includes(key),
+              ).map(({ key, label, icon }) => {
                 const val = latest?.[key];
                 const changes = data?.measurementChanges?.[key];
                 const isShoulder = key === "shoulder";
@@ -183,57 +178,6 @@ export default function BodyMeasurementsTab({
               })}
             </div>
 
-            {/* Collapsible Standardized Measuring Protocol Guide (Declutters vertical space) */}
-            <div className="rounded-2xl border border-border/40 bg-muted/30 overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setProtocolOpen(!protocolOpen)}
-                className="w-full p-3 sm:p-3.5 flex items-center justify-between text-left hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-2">
-                  <Ruler className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-xs font-bold text-foreground">
-                    {isBn
-                      ? "সঠিকভাবে পরিমাপ করার নির্দেশিকা (প্রটোকল)"
-                      : "Standardized Body Measurement Protocol"}
-                  </span>
-                </div>
-                {protocolOpen ? (
-                  <ChevronUp className="w-4 h-4 text-muted-foreground" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-muted-foreground" />
-                )}
-              </button>
-
-              {protocolOpen && (
-                <div className="p-3 sm:p-4 pt-0 border-t border-border/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-[11px] text-muted-foreground">
-                  <div className="p-2.5 rounded-xl bg-background/60 border border-border/30">
-                    <p className="font-bold text-foreground">📍 Waist at Navel</p>
-                    <p className="text-[10px] mt-0.5 leading-normal">
-                      Place tape horizontally across your navel/belly button, not high at ribcage.
-                    </p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-background/60 border border-border/30">
-                    <p className="font-bold text-foreground">🌅 Morning Fasted</p>
-                    <p className="text-[10px] mt-0.5 leading-normal">
-                      Measure right after waking and bathroom, before food or water intake.
-                    </p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-background/60 border border-border/30">
-                    <p className="font-bold text-foreground">🧘 Relaxed Abdomen</p>
-                    <p className="text-[10px] mt-0.5 leading-normal">
-                      Breathe normally. Do not suck in your stomach or flex while measuring.
-                    </p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-background/60 border border-border/30">
-                    <p className="font-bold text-foreground">📏 Same Tape Tension</p>
-                    <p className="text-[10px] mt-0.5 leading-normal">
-                      Tape should be snug against skin without compressing soft tissue.
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         )}
       </div>

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/components/shared/I18nProvider";
+import { useDynamicTranslation } from "@/lib/i18n/use-dynamic-translation";
 import { cn } from "@/lib/utils";
 import type { AIProfileAssessmentData } from "@/lib/actions/ai-profile.actions";
 import type { IGoalHistory } from "@/types/fitness";
@@ -25,6 +26,7 @@ interface AICoachMilestonesTabProps {
   aiAssessmentLoading: boolean;
   onRefreshAIAssessment: () => Promise<void>;
   milestoneHistory: IGoalHistory[];
+  compact?: boolean;
 }
 
 export default function AICoachMilestonesTab({
@@ -33,10 +35,110 @@ export default function AICoachMilestonesTab({
   aiAssessmentLoading,
   onRefreshAIAssessment,
   milestoneHistory,
+  compact = false,
 }: AICoachMilestonesTabProps) {
   const { t, locale } = useI18n();
   const isBn = locale === "bn";
   const macros = data?.macros;
+  const localizedCoachCopy = useDynamicTranslation(
+    aiAssessment
+      ? {
+          summary: aiAssessment.metabolicProfile.metabolicSummary,
+          tip: aiAssessment.metabolicProfile.metabolicOptimizationTip,
+        }
+      : null,
+  );
+
+  if (compact) {
+    return (
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Brain className="h-5 w-5 text-primary" />
+            <h2 className="text-base font-black">{t("profile.ai.title")}</h2>
+          </div>
+          <Button
+            onClick={onRefreshAIAssessment}
+            size="sm"
+            disabled={aiAssessmentLoading}
+            variant="outline"
+            className="rounded-xl gap-1.5 text-xs font-bold"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${aiAssessmentLoading ? "animate-spin" : ""}`}
+            />
+            {aiAssessmentLoading
+              ? t("profile.ai.analysing")
+              : t("profile.ai.refresh")}
+          </Button>
+        </div>
+
+        <div className="glass-card rounded-2xl border border-primary/20 p-4 sm:p-5">
+          {aiAssessment ? (
+            <div className="space-y-2">
+              <p className="text-sm leading-relaxed">
+                {localizedCoachCopy?.summary ??
+                  aiAssessment.metabolicProfile.metabolicSummary}
+              </p>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {localizedCoachCopy?.tip ??
+                  aiAssessment.metabolicProfile.metabolicOptimizationTip}
+              </p>
+              {aiAssessment.isStale && (
+                <p className="pt-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                  {isBn
+                    ? "আপনার সাম্প্রতিক তথ্যের ভিত্তিতে কোচিং পরামর্শ আপডেট করুন।"
+                    : "Refresh the coaching advice to include your latest data."}
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t("profile.ai.loading")}
+            </p>
+          )}
+        </div>
+
+        <div className="glass-card rounded-2xl border border-border/50 p-4 sm:p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-bold">
+            <History className="h-4 w-4 text-primary" />
+            {t("profile.milestones.title")}
+          </h3>
+          {milestoneHistory.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {t("profile.milestones.emptyHint")}
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {milestoneHistory.slice(0, 3).map((milestone) => (
+                <li
+                  key={milestone._id || milestone.completedDate}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border/40 pt-2 first:border-0 first:pt-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold">
+                      {milestone.headline}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {t("profile.milestones.completedOn")}{" "}
+                      {new Date(milestone.completedDate).toLocaleDateString(
+                        locale === "bn" ? "bn-BD" : "en-US",
+                        { month: "short", day: "numeric", year: "numeric" },
+                      )}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-xs font-bold text-primary">
+                    {milestone.weightChange > 0 ? "+" : ""}
+                    {milestone.weightChange} kg
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6">
