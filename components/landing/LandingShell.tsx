@@ -23,6 +23,7 @@ import FitnessCalculator from "@/components/shared/FitnessCalculator";
 import { LanguageToggle } from "@/components/shared/LanguageToggle";
 import { useI18n } from "@/components/shared/I18nProvider";
 import Health3DVisuals from "./Health3DVisuals";
+import SupportWhatsApp from "./SupportWhatsApp";
 import { cn } from "@/lib/utils";
 import {
   APP_NAME,
@@ -97,6 +98,12 @@ const adVideos = [
     titleKey: "landing.videos.pills.title",
     descKey: "landing.videos.pills.desc",
     tilt: "lg:[transform:rotateY(-7deg)]",
+  },
+  {
+    src: "/assets/videos/NutriBD_rice_9x16.mp4",
+    titleKey: "landing.videos.rice.title",
+    descKey: "landing.videos.rice.desc",
+    tilt: "lg:[transform:rotateY(7deg)]",
   },
 ];
 
@@ -348,7 +355,7 @@ export default function LandingShell() {
           </p>
         </Reveal>
 
-        <div className="mx-auto grid max-w-lg grid-cols-2 gap-4 sm:max-w-2xl sm:gap-8">
+        <div className="mx-auto grid max-w-lg grid-cols-2 gap-4 sm:max-w-3xl sm:grid-cols-3 sm:gap-6 lg:max-w-4xl lg:gap-8">
           {adVideos.map((video, index) => (
             <Reveal key={video.src} delay={index * 0.1}>
               <div className="space-y-3">
@@ -486,6 +493,9 @@ export default function LandingShell() {
           </nav>
         </div>
       </footer>
+
+      {/* ── Floating personal-support WhatsApp button ────────────── */}
+      <SupportWhatsApp />
     </div>
   );
 }

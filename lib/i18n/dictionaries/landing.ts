@@ -57,6 +57,24 @@ export const landingEn: Record<string, string> = {
   "landing.videos.pills.title": "AI food & product insights",
   "landing.videos.pills.desc":
     "Describe any meal or packaged item and get verified nutrition in seconds.",
+  "landing.videos.rice.title": "Real Bangladeshi home meals",
+  "landing.videos.rice.desc":
+    "Rice, fish, dal and bhaji — see how NutriBD turns everyday home cooking into accurate calories.",
+
+  // Personal 1-on-1 WhatsApp coaching
+  "support.buttonAria": "Open personal coaching on WhatsApp",
+  "support.title": "Personal 1-on-1 Support",
+  "support.desc":
+    "Talk directly with a real human coach who guides your weight loss or weight gain journey — we plan your diet, workouts and sleep for you.",
+  "support.plan.diet": "Diet plan",
+  "support.plan.workout": "Workout plan",
+  "support.plan.sleep": "Sleep plan",
+  "support.price": "৳500",
+  "support.priceUnit": "/ month",
+  "support.priceNote": "Paid service · advance payment required",
+  "support.cta": "Message us on WhatsApp",
+  "support.waText":
+    "Hi, I came from NutriBD. I need personal guidance for weight loss / weight gain (diet, workout and sleep plan). Please help me.",
 
   "landing.calculatorsLabel": "Instant Online Calculators:",
 
@@ -132,6 +150,24 @@ export const landingBn: Record<string, string> = {
   "landing.videos.pills.title": "এআই খাবার ও পণ্যের ইনসাইট",
   "landing.videos.pills.desc":
     "যেকোনো খাবার বা প্যাকেটজাত পণ্যের বর্ণনা দিন, সেকেন্ডেই যাচাই করা পুষ্টি পান।",
+  "landing.videos.rice.title": "ঘরের রান্না, নিখুঁত হিসাব",
+  "landing.videos.rice.desc":
+    "ভাত, মাছ, ডাল আর ভাজি — ঘরের সাধারণ রান্নাকে NutriBD কীভাবে সঠিক ক্যালরিতে বদলে দেয় দেখুন।",
+
+  // Personal 1-on-1 WhatsApp coaching
+  "support.buttonAria": "হোয়াটসঅ্যাপে ব্যক্তিগত কোচিং শুরু করুন",
+  "support.title": "ব্যক্তিগত ১-অন-১ সাপোর্ট",
+  "support.desc":
+    "সরাসরি একজন মানুষের সাথে কথা বলুন, যিনি ওজন কমানো বা বাড়ানোর পুরো পথে গাইড করবেন — আপনার ডায়েট, ওয়ার্কআউট ও ঘুমের প্ল্যান আমরা করে দেব।",
+  "support.plan.diet": "ডায়েট প্ল্যান",
+  "support.plan.workout": "ওয়ার্কআউট প্ল্যান",
+  "support.plan.sleep": "ঘুমের প্ল্যান",
+  "support.price": "৳৫০০",
+  "support.priceUnit": "/ মাস",
+  "support.priceNote": "পেইড সার্ভিস · অগ্রিম পেমেন্ট করতে হবে",
+  "support.cta": "হোয়াটসঅ্যাপে মেসেজ করুন",
+  "support.waText":
+    "আসসালামু আলাইকুম, আমি NutriBD থেকে এসেছি। ওজন কমানো / বাড়ানোর জন্য আমার ব্যক্তিগত গাইডেন্স দরকার (ডায়েট, ওয়ার্কআউট ও ঘুমের প্ল্যান)। দয়া করে সাহায্য করুন।",
 
   "landing.calculatorsLabel": "তাৎক্ষণিক অনলাইন ক্যালকুলেটর:",
 
