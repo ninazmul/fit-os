@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useUser } from "@clerk/nextjs";
-import { useI18n } from "@/components/shared/I18nProvider";
 import { getFullProfileHealthMetrics } from "@/lib/actions/profile.actions";
 import {
   generateAIProfileAssessment,
@@ -19,12 +18,10 @@ import OnboardingModal from "@/components/shared/OnboardingModal";
 import BodyMeasurementModal from "@/components/shared/BodyMeasurementModal";
 import GoalTargetsEditorModal from "@/components/profile/GoalTargetsEditorModal";
 import GoalCelebrationModal from "@/components/profile/GoalCelebrationModal";
-import VitalsTargetsTab from "@/components/profile/VitalsTargetsTab";
+import ProfileBentoHero from "@/components/profile/ProfileBentoHero";
 import BodyMeasurementsTab from "@/components/profile/BodyMeasurementsTab";
 import DeferredMount from "@/components/shared/DeferredMount";
 
-import { Trophy } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
 import type { IGoalHistory } from "@/types/fitness";
 
@@ -57,8 +54,8 @@ function ProfileSectionFallback({ heightClass }: { heightClass: string }) {
 type HealthData = any;
 
 export default function ProfilePage() {
-  const { t } = useI18n();
   const { user: clerkUser } = useUser();
+  const avatarUrl = clerkUser?.imageUrl;
   const [data, setData] = useState<HealthData>(null);
   const [loading, setLoading] = useState(true);
 
@@ -193,52 +190,14 @@ export default function ProfilePage() {
         />
       )}
 
-      <header className="flex items-center justify-between gap-4 rounded-3xl border border-border/50 bg-card/70 p-4 shadow-sm sm:p-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-lg font-black text-primary">
-            {(profile?.name ||
-              clerkUser?.fullName ||
-              t("profile.defaultName"))
-              .charAt(0)
-              .toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-black sm:text-xl">
-              {profile?.name || clerkUser?.fullName || t("profile.defaultName")}
-            </h1>
-            <p className="text-xs text-muted-foreground">{t("nav.profile")}</p>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {celebrationStats?.isGoalAchieved && (
-            <Button
-              type="button"
-              size="icon"
-              variant="outline"
-              onClick={() => setCelebrationModalOpen(true)}
-              aria-label={t("profile.celebration.viewCelebration")}
-              title={t("profile.celebration.viewCelebration")}
-              className="rounded-xl"
-            >
-              <Trophy className="h-4 w-4 text-amber-500" />
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setOnboardingOpen(true)}
-            className="rounded-xl text-xs font-bold"
-          >
-            {t("profile.actions.editProfile")}
-          </Button>
-        </div>
-      </header>
-
-      <VitalsTargetsTab
+      <ProfileBentoHero
         data={data}
-        onOpenGoalModal={() => setGoalModalOpen(true)}
+        avatarUrl={avatarUrl}
+        celebrationStats={celebrationStats}
         onOpenOnboarding={() => setOnboardingOpen(true)}
-        compact
+        onOpenGoalModal={() => setGoalModalOpen(true)}
+        onOpenMeasurementModal={() => setMeasurementModalOpen(true)}
+        onOpenCelebrationModal={() => setCelebrationModalOpen(true)}
       />
 
       <BodyMeasurementsTab
