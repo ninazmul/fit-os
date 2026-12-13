@@ -365,3 +365,162 @@
   scrollbar-width: none;  /* Firefox */
 }
 
+/* ══════════════════════════════════════════════════════════════
+   Landing page — 3D scene utilities & animation keyframes
+   ══════════════════════════════════════════════════════════════ */
+
+.perspective-scene {
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Hover-driven 3D tilt: wrap card in .tilt-scene, apply .tilt-card to the face */
+.tilt-scene {
+  perspective: 1100px;
+}
+
+.tilt-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.55s ease,
+    border-color 0.55s ease;
+  will-change: transform;
+}
+
+.tilt-scene:hover .tilt-card {
+  transform: rotateX(7deg) rotateY(-7deg) translateY(-4px);
+  box-shadow: 0 30px 60px -26px hsl(var(--primary) / 0.5);
+  border-color: hsl(var(--primary) / 0.45);
+}
+
+/* Lifts a child out of the card plane for depth */
+.tilt-layer {
+  transform: translateZ(34px);
+}
+
+/* Perspective "floor" grid that scrolls toward the viewer */
+.scene-grid {
+  background-image:
+    linear-gradient(hsl(var(--primary) / 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--primary) / 0.22) 1px, transparent 1px);
+  background-size: 56px 56px;
+  animation: grid-scroll 3.2s linear infinite;
+}
+
+@keyframes grid-scroll {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 56px;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes float-med {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -20px, 0);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(9px, -9px, 0) rotate(3deg);
+  }
+  66% {
+    transform: translate3d(-7px, 6px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes aurora {
+  0%,
+  100% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(3%, -3%, 0) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes orbit-plane {
+  from {
+    transform: rotateX(72deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 6.5s ease-in-out infinite;
+}
+.animate-float-med {
+  animation: float-med 5s ease-in-out infinite;
+}
+.animate-drift {
+  animation: drift 13s ease-in-out infinite;
+}
+.animate-aurora {
+  animation: aurora 15s ease-in-out infinite;
+}
+.animate-orbit-plane {
+  animation: orbit-plane 20s linear infinite;
+}
+.animate-pulse-ring {
+  animation: pulse-ring 2.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-med,
+  .animate-drift,
+  .animate-aurora,
+  .animate-orbit-plane,
+  .animate-pulse-ring,
+  .scene-grid {
+    animation: none;
+  }
+  .tilt-scene:hover .tilt-card {
+    transform: none;
+  }
+}
+

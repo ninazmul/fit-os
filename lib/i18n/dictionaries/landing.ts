@@ -9,6 +9,33 @@ export const landingEn: Record<string, string> = {
   "landing.heroTitleHighlight": "all in one app",
   "landing.heroDesc":
     "Log meals from 100+ Bengali and global foods, follow your workouts, watch your weight and recovery, and get plain-language AI coaching — free, no credit card.",
+  "landing.hero.trust": "Free forever · No credit card · Works on any device",
+
+  // Top navigation
+  "landing.nav.features": "Features",
+  "landing.nav.videos": "Videos",
+  "landing.nav.about": "About",
+  "landing.nav.getStarted": "Get Started",
+
+  // Hero stat strip
+  "landing.stats.foods": "Bengali & global foods",
+  "landing.stats.trackers": "Habit trackers",
+  "landing.stats.ai": "AI coach on Gemini",
+
+  // Feature bento
+  "landing.features.title": "One dashboard for your whole body",
+  "landing.features.subtitle":
+    "Nutrition, training, recovery and AI insights — designed around real Bangladeshi food and routines.",
+  "landing.feature.diet.title": "Smart Meal Logging",
+  "landing.feature.workout.title": "Workout Tracking",
+  "landing.feature.body.title": "Body Progress",
+  "landing.feature.sleep.title": "Sleep & Recovery",
+  "landing.feature.ai.title": "Gemini AI Coach",
+
+  // Closing CTA band
+  "landing.ctaBand.title": "Start tracking in under a minute",
+  "landing.ctaBand.desc":
+    "Create a free NutriBD account and turn everyday meals and workouts into clear, measurable progress.",
 
   "landing.serve.title": "What you get",
   "landing.serve.diet": "Log meals & calories from 100+ Bengali and global foods",
@@ -55,6 +82,33 @@ export const landingBn: Record<string, string> = {
   "landing.heroTitleHighlight": "একটি অ্যাপেই",
   "landing.heroDesc":
     "১০০+ বাংলাদেশি ও বৈশ্বিক খাবার থেকে খাবার লগ করুন, ওয়ার্কআউট ফলো করুন, ওজন ও রিকভারি লক্ষ্য রাখুন এবং সহজ ভাষায় এআই কোচিং পান — ফ্রি, কার্ড লাগবে না।",
+  "landing.hero.trust": "সবসময় ফ্রি · কার্ড লাগবে না · যেকোনো ডিভাইসে চলে",
+
+  // Top navigation
+  "landing.nav.features": "ফিচার",
+  "landing.nav.videos": "ভিডিও",
+  "landing.nav.about": "সম্পর্কে",
+  "landing.nav.getStarted": "শুরু করুন",
+
+  // Hero stat strip
+  "landing.stats.foods": "বাংলাদেশি ও বৈশ্বিক খাবার",
+  "landing.stats.trackers": "অভ্যাস ট্র্যাকার",
+  "landing.stats.ai": "জেমিনি এআই কোচ",
+
+  // Feature bento
+  "landing.features.title": "পুরো শরীরের জন্য এক ড্যাশবোর্ড",
+  "landing.features.subtitle":
+    "পুষ্টি, ট্রেনিং, রিকভারি ও এআই ইনসাইট — আসল বাংলাদেশি খাবার ও রুটিন অনুযায়ী সাজানো।",
+  "landing.feature.diet.title": "স্মার্ট মিল লগিং",
+  "landing.feature.workout.title": "ওয়ার্কআউট ট্র্যাকিং",
+  "landing.feature.body.title": "শরীরের অগ্রগতি",
+  "landing.feature.sleep.title": "ঘুম ও রিকভারি",
+  "landing.feature.ai.title": "জেমিনি এআই কোচ",
+
+  // Closing CTA band
+  "landing.ctaBand.title": "এক মিনিটেই ট্র্যাকিং শুরু করুন",
+  "landing.ctaBand.desc":
+    "ফ্রি NutriBD অ্যাকাউন্ট খুলুন আর দৈনন্দিন খাবার ও ওয়ার্কআউটকে বদলে ফেলুন স্পষ্ট, মাপযোগ্য অগ্রগতিতে।",
 
   "landing.serve.title": "আপনি যা পাবেন",
   "landing.serve.diet":
