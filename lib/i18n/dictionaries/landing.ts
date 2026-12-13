@@ -16,6 +16,7 @@ export const landingEn: Record<string, string> = {
   "landing.nav.videos": "Videos",
   "landing.nav.about": "About",
   "landing.nav.getStarted": "Get Started",
+  "landing.nav.signUp": "Sign Up",
 
   // Hero stat strip
   "landing.stats.foods": "Bengali & global foods",
@@ -77,6 +78,8 @@ export const landingEn: Record<string, string> = {
     "Hi, I came from NutriBD. I need personal guidance for weight loss / weight gain (diet, workout and sleep plan). Please help me.",
 
   "landing.calculatorsLabel": "Instant Online Calculators:",
+  "landing.loading.label": "Preparing your experience…",
+  "landing.calc.loading": "Loading the calculators…",
 
   // Auth aside
   "landing.aside.badge": "AI Fitness Platform",
@@ -107,6 +110,7 @@ export const landingBn: Record<string, string> = {
   "landing.nav.videos": "ভিডিও",
   "landing.nav.about": "সম্পর্কে",
   "landing.nav.getStarted": "শুরু করুন",
+  "landing.nav.signUp": "সাইন আপ",
 
   // Hero stat strip
   "landing.stats.foods": "বাংলাদেশি ও বৈশ্বিক খাবার",
@@ -170,6 +174,8 @@ export const landingBn: Record<string, string> = {
     "আসসালামু আলাইকুম, আমি NutriBD থেকে এসেছি। ওজন কমানো / বাড়ানোর জন্য আমার ব্যক্তিগত গাইডেন্স দরকার (ডায়েট, ওয়ার্কআউট ও ঘুমের প্ল্যান)। দয়া করে সাহায্য করুন।",
 
   "landing.calculatorsLabel": "তাৎক্ষণিক অনলাইন ক্যালকুলেটর:",
+  "landing.loading.label": "অভিজ্ঞতা প্রস্তুত হচ্ছে…",
+  "landing.calc.loading": "ক্যালকুলেটর লোড হচ্ছে…",
 
   // Auth aside
   "landing.aside.badge": "এআই ফিটনেস প্ল্যাটফর্ম",
