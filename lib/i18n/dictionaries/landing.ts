@@ -57,6 +57,13 @@ export const landingEn: Record<string, string> = {
     "Short clips showing how NutriBD turns everyday food and habits into accurate calories, macros and progress.",
   "landing.videos.invalidPlaylist":
     "The playlist link is invalid. Add a full YouTube playlist URL in lib/constants.ts.",
+  "landing.videos.empty": "There are no videos in this playlist yet.",
+  "landing.videos.loadError":
+    "Videos could not be loaded right now. Please try again later.",
+  "landing.videos.carousel": "Playlist videos",
+  "landing.videos.playVideo": "Play {title}",
+  "landing.videos.previous": "Previous videos",
+  "landing.videos.next": "Next videos",
 
   // Personal 1-on-1 WhatsApp coaching
   "support.buttonAria": "Open personal coaching on WhatsApp",
@@ -149,6 +156,13 @@ export const landingBn: Record<string, string> = {
     "ছোট ভিডিওতে দেখুন কীভাবে NutriBD আপনার দৈনন্দিন খাবার ও অভ্যাসকে নির্ভুল ক্যালরি, ম্যাক্রো ও অগ্রগতিতে বদলে দেয়।",
   "landing.videos.invalidPlaylist":
     "প্লেলিস্ট লিংকটি সঠিক নয়। lib/constants.ts-এ সম্পূর্ণ YouTube প্লেলিস্ট URL যোগ করুন।",
+  "landing.videos.empty": "এই প্লেলিস্টে এখনো কোনো ভিডিও নেই।",
+  "landing.videos.loadError":
+    "এখন ভিডিও লোড করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+  "landing.videos.carousel": "প্লেলিস্টের ভিডিও",
+  "landing.videos.playVideo": "{title} চালান",
+  "landing.videos.previous": "আগের ভিডিও",
+  "landing.videos.next": "পরের ভিডিও",
 
   // Personal 1-on-1 WhatsApp coaching
   "support.buttonAria": "হোয়াটসঅ্যাপে ব্যক্তিগত কোচিং শুরু করুন",
