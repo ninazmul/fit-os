@@ -1,8 +1,5 @@
-import { SignUp, useAuth } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { authAppearance } from "@/app/(auth)/authAppearance";
-import Loading from "@/app/(auth)/loading";
-import AuthLandingLink from "@/components/shared/AuthLandingLink";
+import ClerkAuthForm from "@/components/shared/ClerkAuthForm";
 import { APP_NAME } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -18,26 +15,9 @@ export const metadata: Metadata = {
   },
 };
 
-// Wrapper component to manage loading state
-function AuthForm() {
-  const { isLoaded, isSignedIn } = useAuth();
-
-  if (!isLoaded) {
-    return <Loading />;
-  }
-
-  if (isSignedIn) {
-    return null; // Redirect or handle as needed
-  }
-
-  return (
-    <SignUp appearance={authAppearance} forceRedirectUrl="/" />
-  );
-}
-
 export default function Page() {
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-background px-4 py-10 text-foreground selection:bg-primary/20 selection:text-primary">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-transparent px-4 py-10 text-foreground selection:bg-primary/20 selection:text-primary">
       {/* Background Decorative Mesh & Glow */}
       <div
         aria-hidden="true"
@@ -49,11 +29,7 @@ export default function Page() {
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <div className="mb-4 flex justify-center">
-          <AuthLandingLink />
-        </div>
-        
-        <AuthForm />
+        <ClerkAuthForm mode="sign-up" />
       </div>
     </div>
   );

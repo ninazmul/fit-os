@@ -1,38 +1,39 @@
 export const authAppearance = {
   variables: {
-    colorPrimary: "hsl(152, 58%, 42%)",
+    colorPrimary: "hsl(var(--primary))",
     colorDanger: "hsl(0, 84%, 60%)",
     colorWarning: "hsl(38, 92%, 50%)",
-    colorSuccess: "hsl(152, 58%, 42%)",
+    colorSuccess: "hsl(var(--primary))",
     borderRadius: "1rem",
     fontFamily: "inherit",
     fontSize: "0.875rem",
   },
   elements: {
-    // ── Structure: make Clerk's card transparent so it blends into our glass container ──
+    // ── Structure ──
     rootBox: "w-full max-w-full",
-    cardBox: "w-full max-w-full shadow-none border-none bg-transparent",
-    card: "w-full max-w-full shadow-none border-none bg-transparent",
+    cardBox: "w-full max-w-full",
+    card: "w-full max-w-full rounded-3xl !border !border-border/70 !bg-card/80 p-6 shadow-xl shadow-black/5 backdrop-blur-xl dark:shadow-black/25 sm:p-8",
 
     // ── Header ──
-    headerTitle: "text-xl font-black tracking-tight",
-    headerSubtitle: "text-sm mt-1 leading-relaxed opacity-70",
+    headerTitle: "text-2xl font-black tracking-tight text-foreground",
+    headerSubtitle: "mt-1 text-sm leading-relaxed text-muted-foreground",
 
     // ── Social login buttons ──
     socialButtonsBlockButton:
-      "rounded-2xl border py-2.5 font-semibold text-sm transition-all",
+      "rounded-2xl border border-border/70 bg-background/70 py-2.5 text-sm font-semibold transition-all hover:border-primary/40 hover:bg-muted/70",
     socialButtonsBlockButtonText: "font-semibold text-sm",
 
     // ── Form fields ──
     formFieldLabel: "text-xs font-semibold mb-1",
-    formFieldInput: "rounded-xl text-sm py-2.5 px-3 transition-all",
+    formFieldInput:
+      "rounded-xl border-border/70 bg-background/70 px-3 py-2.5 text-sm text-foreground transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15",
 
     // ── Primary CTA ──
     formButtonPrimary:
-      "rounded-2xl font-bold text-sm py-3 shadow-md transition-all active:scale-[0.99]",
+      "rounded-2xl py-3 text-sm font-bold shadow-md shadow-primary/20 transition-all hover:shadow-lg hover:shadow-primary/25 active:scale-[0.99]",
 
     // ── Links & actions ──
-    footerActionLink: "font-semibold transition-colors",
+    footerActionLink: "font-semibold text-primary transition-colors hover:opacity-80",
     identityPreviewEditButton: "font-semibold transition-colors",
     formFieldAction: "text-xs font-semibold transition-colors",
 
@@ -40,10 +41,10 @@ export const authAppearance = {
     otpCodeFieldInput: "rounded-xl text-base font-bold",
 
     // ── Divider ──
-    dividerLine: "opacity-40",
-    dividerText: "text-[10px] font-black uppercase tracking-wider opacity-60",
+    dividerLine: "bg-border/70",
+    dividerText: "text-[10px] font-black uppercase tracking-wider text-muted-foreground",
 
     // ── Footer ──
-    footer: "bg-transparent opacity-70 text-xs",
+    footer: "bg-transparent text-xs text-muted-foreground",
   },
 };

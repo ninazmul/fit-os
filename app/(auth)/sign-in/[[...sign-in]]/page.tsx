@@ -1,30 +1,11 @@
-import { SignIn, useAuth } from "@clerk/nextjs";
-import { authAppearance } from "@/app/(auth)/authAppearance";
-import Loading from "@/app/(auth)/loading";
+import ClerkAuthForm from "@/components/shared/ClerkAuthForm";
 import { buildPublicPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPublicPageMetadata("/sign-in");
 
-// Wrapper component to manage loading state
-function AuthForm() {
-  const { isLoaded, isSignedIn } = useAuth();
-
-  if (!isLoaded) {
-    return <Loading />;
-  }
-
-  if (isSignedIn) {
-    return null; // Redirect or handle as needed
-  }
-
-  return (
-    <SignIn appearance={authAppearance} forceRedirectUrl="/" />
-  );
-}
-
 export default function Page() {
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-background px-4 py-10 text-foreground selection:bg-primary/20 selection:text-primary">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden bg-transparent px-4 py-10 text-foreground selection:bg-primary/20 selection:text-primary">
       {/* Background Decorative Mesh & Glow */}
       <div
         aria-hidden="true"
@@ -36,7 +17,7 @@ export default function Page() {
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <AuthForm />
+        <ClerkAuthForm mode="sign-in" />
       </div>
     </div>
   );
