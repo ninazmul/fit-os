@@ -37,6 +37,7 @@ import {
   Scale,
   CheckCircle2,
   RotateCcw,
+  SquarePlay,
 } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -763,8 +764,23 @@ export default function DashboardPage() {
                   <Dumbbell className="h-3 w-3" />
                   {isToday ? t("workout.today.badge") : dayLabel}
                 </div>
-                <h2 className="truncate font-heading text-base font-black tracking-tight sm:text-lg">
-                  {todayWorkoutPlan.title}
+                <h2 className="min-w-0 font-heading text-base font-black tracking-tight sm:text-lg">
+                  <a
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                      todayWorkoutPlan.title,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={t("workout.today.watchOnYoutube", {
+                      title: todayWorkoutPlan.title,
+                    })}
+                    className="group inline-flex max-w-full items-center gap-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                  >
+                    <span className="truncate transition-colors group-hover:text-primary">
+                      {todayWorkoutPlan.title}
+                    </span>
+                    <SquarePlay className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+                  </a>
                 </h2>
               </div>
 

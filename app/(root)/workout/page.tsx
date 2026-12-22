@@ -52,6 +52,7 @@ import {
   RotateCcw,
   GripVertical,
   X,
+  SquarePlay,
 } from "lucide-react";
 import { Reorder, useDragControls } from "framer-motion";
 import { formatDuration, getLocalDateString, splitDuration } from "@/lib/utils";
@@ -1127,8 +1128,27 @@ export default function WorkoutPage() {
               <Calendar className="h-3 w-3" />
               {t("workout.today.badge")} · {t(`workout.weekday.${todayDow}`)}
             </div>
-            <h2 className="truncate text-lg font-black tracking-tight sm:text-xl">
-              {todayPlanDay ? todayPlanDay.title : t("workout.today.restTitle")}
+            <h2 className="min-w-0 truncate text-lg font-black tracking-tight sm:text-xl">
+              {todayPlanDay ? (
+                <a
+                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                    todayPlanDay.title,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t("workout.today.watchOnYoutube", {
+                    title: todayPlanDay.title,
+                  })}
+                  className="group inline-flex max-w-full items-center gap-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
+                  <span className="truncate transition-colors group-hover:text-primary">
+                    {todayPlanDay.title}
+                  </span>
+                  <SquarePlay className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+                </a>
+              ) : (
+                t("workout.today.restTitle")
+              )}
             </h2>
             <p className="max-w-xl text-xs text-muted-foreground">
               {todayPlanDay
@@ -1529,7 +1549,28 @@ export default function WorkoutPage() {
                     <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-primary">
                       {t(`workout.weekdayShort.${day.dayOfWeek}`)}
                     </span>
-                    <p className="text-sm font-bold">{day.title}</p>
+                    {day.title.trim() ? (
+                      <a
+                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+                          day.title,
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={t("workout.today.watchOnYoutube", {
+                          title: day.title,
+                        })}
+                        className="group inline-flex max-w-full items-center gap-1.5"
+                      >
+                        <p className="truncate text-sm font-bold transition-colors group-hover:text-primary">
+                          {day.title}
+                        </p>
+                        <SquarePlay className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+                      </a>
+                    ) : (
+                      <p className="text-sm font-bold">
+                        {t("workout.builder.restDay")}
+                      </p>
+                    )}
                     {savedDay?.estimatedDurationMinutes ? (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold tabular-nums text-muted-foreground">
                         <Clock className="h-3 w-3" />

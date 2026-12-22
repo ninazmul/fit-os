@@ -45,6 +45,7 @@ export const workoutEn: Record<string, string> = {
   "workout.today.saved": "Today's workout saved 💪",
   "workout.today.showDetails": "Show exercises",
   "workout.today.hideDetails": "Hide exercises",
+  "workout.today.watchOnYoutube": "Watch {title} on YouTube",
   // Plan view
   "workout.plan.heading": "Your Weekly Workout Plan",
   "workout.plan.description":
@@ -216,6 +217,7 @@ export const workoutBn: Record<string, string> = {
   "workout.today.saved": "আজকের ওয়ার্কআউট সংরক্ষিত হয়েছে 💪",
   "workout.today.showDetails": "ব্যায়াম দেখুন",
   "workout.today.hideDetails": "ব্যায়াম লুকান",
+  "workout.today.watchOnYoutube": "ইউটিউবে {title} দেখুন",
   // Plan view
   "workout.plan.heading": "আপনার সাপ্তাহিক ওয়ার্কআউট প্ল্যান",
   "workout.plan.description":
