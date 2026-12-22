@@ -51,5 +51,24 @@ export const APP_SITE_URL = APP_CONFIG.links.siteUrl;
 export const APP_LOGO = APP_CONFIG.assets.logo;
 export const APP_LOGO_ALT = APP_CONFIG.assets.logoAlt;
 
+// Machine-readable contact + profile links (single source for JSON-LD, llms.txt and footers).
+export const APP_CONTACT = {
+  email: "nazmulsaw@gmail.com",
+  phone: "+8801580845746",
+  whatsapp: "https://wa.me/8801580845746",
+  github: "https://github.com/ninazmul",
+  repository: "https://github.com/ninazmul/fit-os",
+  authorSite: "https://rizmec.com",
+  country: "BD",
+} as const;
+
+export const APP_CONTACT_EMAIL = APP_CONTACT.email;
+export const APP_CONTACT_PHONE = APP_CONTACT.phone;
+export const APP_SAME_AS = [
+  APP_CONTACT.github,
+  APP_CONTACT.repository,
+  APP_CONFIG.author.url,
+];
+
 // Set a public or unlisted YouTube playlist URL to show it on the landing and About pages.
 export const YOUTUBE_PLAYLIST_URL = "https://youtube.com/playlist?list=PLWMD2ie_lO0I&si=fdvJyLlqEEk6sMBb";

@@ -55,7 +55,12 @@ import {
   SquarePlay,
 } from "lucide-react";
 import { Reorder, useDragControls } from "framer-motion";
-import { formatDuration, getLocalDateString, splitDuration } from "@/lib/utils";
+import {
+  formatDuration,
+  getLocalDateString,
+  splitDuration,
+  youtubeSearchUrl,
+} from "@/lib/utils";
 import type { TranslationVars } from "@/lib/i18n";
 import type {
   WorkoutType,
@@ -1129,26 +1134,7 @@ export default function WorkoutPage() {
               {t("workout.today.badge")} · {t(`workout.weekday.${todayDow}`)}
             </div>
             <h2 className="min-w-0 truncate text-lg font-black tracking-tight sm:text-xl">
-              {todayPlanDay ? (
-                <a
-                  href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                    todayPlanDay.title,
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={t("workout.today.watchOnYoutube", {
-                    title: todayPlanDay.title,
-                  })}
-                  className="group inline-flex max-w-full items-center gap-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                >
-                  <span className="truncate transition-colors group-hover:text-primary">
-                    {todayPlanDay.title}
-                  </span>
-                  <SquarePlay className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
-                </a>
-              ) : (
-                t("workout.today.restTitle")
-              )}
+              {todayPlanDay ? todayPlanDay.title : t("workout.today.restTitle")}
             </h2>
             <p className="max-w-xl text-xs text-muted-foreground">
               {todayPlanDay
@@ -1550,22 +1536,7 @@ export default function WorkoutPage() {
                       {t(`workout.weekdayShort.${day.dayOfWeek}`)}
                     </span>
                     {day.title.trim() ? (
-                      <a
-                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                          day.title,
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={t("workout.today.watchOnYoutube", {
-                          title: day.title,
-                        })}
-                        className="group inline-flex max-w-full items-center gap-1.5"
-                      >
-                        <p className="truncate text-sm font-bold transition-colors group-hover:text-primary">
-                          {day.title}
-                        </p>
-                        <SquarePlay className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
-                      </a>
+                      <p className="truncate text-sm font-bold">{day.title}</p>
                     ) : (
                       <p className="text-sm font-bold">
                         {t("workout.builder.restDay")}
@@ -1599,7 +1570,17 @@ export default function WorkoutPage() {
                         <span className="tabular-nums text-muted-foreground">
                           {exerciseIndex + 1}.
                         </span>
-                        {exercise.exerciseName}
+                        <a
+                          href={youtubeSearchUrl(exercise.exerciseName)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={t("workout.today.watchOnYoutube", {
+                            title: exercise.exerciseName,
+                          })}
+                          className="transition-colors hover:text-primary hover:underline"
+                        >
+                          {exercise.exerciseName}
+                        </a>
                         <span className="tabular-nums text-muted-foreground">
                           {exercise.sets}×
                           {exercise.trackingMode === "time"
@@ -1770,7 +1751,18 @@ export default function WorkoutPage() {
                   key={idx}
                   className="space-y-1.5 rounded-xl bg-muted/30 p-3"
                 >
-                  <p className="text-xs font-bold">{ex.exerciseName}</p>
+                  <a
+                    href={youtubeSearchUrl(ex.exerciseName)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={t("workout.today.watchOnYoutube", {
+                      title: ex.exerciseName,
+                    })}
+                    className="group inline-flex items-center gap-1.5 text-xs font-bold transition-colors hover:text-primary"
+                  >
+                    {ex.exerciseName}
+                    <SquarePlay className="h-3 w-3 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+                  </a>
                   <div className="flex flex-wrap gap-1.5">
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     {ex.sets.map((set: any, sIdx: number) => (

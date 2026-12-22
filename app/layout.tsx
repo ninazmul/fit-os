@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import BodyInteractionGuard from "@/components/shared/BodyInteractionGuard";
+import WebMcpProvider from "@/components/shared/WebMcpProvider";
 import { I18nProvider } from "@/components/shared/I18nProvider";
 import { SEO_KEYWORDS, SITE_URL } from "@/lib/seo";
 import {
@@ -145,11 +146,24 @@ export default function RootLayout({
       <html lang="en" suppressHydrationWarning>
         <head>
           {ENABLE_ADSENSE && (
-            <script
-              async
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
-              crossOrigin="anonymous"
-            />
+            <>
+              {/* Warm the ad origin early so the async AdSense script does not
+                  pay a fresh DNS + TLS handshake on the critical path. */}
+              <link
+                rel="preconnect"
+                href="https://pagead2.googlesyndication.com"
+                crossOrigin="anonymous"
+              />
+              <link
+                rel="dns-prefetch"
+                href="https://pagead2.googlesyndication.com"
+              />
+              <script
+                async
+                src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+                crossOrigin="anonymous"
+              />
+            </>
           )}
         </head>
         <body
@@ -164,6 +178,7 @@ export default function RootLayout({
           >
             <I18nProvider>
               <BodyInteractionGuard />
+              <WebMcpProvider />
               {children}
             </I18nProvider>
           </ThemeProvider>

@@ -1,16 +1,4 @@
-import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
-
-const structuredData = [
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: APP_NAME,
-    applicationCategory: "HealthApplication",
-    operatingSystem: "All",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: APP_TAGLINE,
-  },
-];
+import { structuredData } from "@/lib/structured-data";
 
 const PublicLayout = ({ children }: { children: React.ReactNode }) => {
   return (

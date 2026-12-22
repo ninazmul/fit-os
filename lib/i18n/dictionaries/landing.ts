@@ -96,6 +96,9 @@ export const landingEn: Record<string, string> = {
   // Footer
   "landing.footer.signIn": "Sign In",
   "landing.footer.aboutDonate": "About & Donate ❤️",
+  "landing.footer.contact": "Contact",
+  "landing.footer.privacy": "Privacy",
+  "landing.footer.terms": "Terms",
   "landing.footer.rights": "All rights reserved.",
   "landing.footer.craftedBy": "Crafted with ❤️ by",
 };
@@ -195,6 +198,9 @@ export const landingBn: Record<string, string> = {
   // Footer
   "landing.footer.signIn": "সাইন ইন",
   "landing.footer.aboutDonate": "আমাদের সম্পর্কে ও ডোনেট ❤️",
+  "landing.footer.contact": "যোগাযোগ",
+  "landing.footer.privacy": "গোপনীয়তা",
+  "landing.footer.terms": "শর্তাবলী",
   "landing.footer.rights": "সর্বস্বত্ব সংরক্ষিত।",
   "landing.footer.craftedBy": "ভালোবাসা দিয়ে তৈরি —",
 };

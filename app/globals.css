@@ -513,10 +513,11 @@
    Landing page — boot overlay & loading placeholders
    ══════════════════════════════════════════════════════════════ */
 
-/* Safe net: if scripts never run, the overlay still hides itself. */
+/* Safe net: if scripts never run, the overlay still hides itself. Kept short so
+   the overlay can never gate Largest Contentful Paint behind a long fade. */
 @keyframes landing-boot-fallback {
   0%,
-  70% {
+  45% {
     opacity: 1;
   }
   100% {
@@ -548,7 +549,7 @@
 }
 
 .landing-loader[data-state="boot"] {
-  animation: landing-boot-fallback 2.6s ease-out forwards;
+  animation: landing-boot-fallback 1.4s ease-out forwards;
 }
 
 .landing-loader[data-state="done"] {
@@ -572,7 +573,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-loader[data-state="boot"] {
-    animation: landing-boot-fallback 1s steps(1, end) forwards;
+    animation: landing-boot-fallback 0.5s steps(1, end) forwards;
   }
   .landing-loader {
     transition: none;

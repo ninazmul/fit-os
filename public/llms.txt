@@ -1,0 +1,34 @@
+# NutriBD
+
+> NutriBD is a free AI-powered fitness and nutrition platform with Google Gemini AI coaching, free BMI/BMR/TDEE/body-fat calculators, a calorie counter, workout tracker and a Bangladeshi food database. It tracks meals, workouts, weight, water, sleep and body measurements for users in Bangladesh and worldwide.
+
+NutriBD is an installable progressive web app (PWA). The public calculators require no account; the tracking dashboard requires a free sign-in. Content may be referenced and searched by AI assistants, but must not be used to train models.
+
+## Pages
+
+- [Home and free calculators](https://nutribd.com/welcome): Landing page with BMI, BMR, TDEE, body-fat and ideal-weight calculators, a product tour and demo videos.
+- [About NutriBD](https://nutribd.com/about): Mission, platform pillars, donation details and creator information.
+- [Contact](https://nutribd.com/contact): Support email, WhatsApp coaching line and response times.
+- [Privacy Policy](https://nutribd.com/privacy): What data NutriBD stores, how it is used, third-party processors and user rights.
+- [Terms of Service](https://nutribd.com/terms): Acceptable use, medical disclaimer, and service terms.
+
+## Free tools
+
+- [BMI Calculator](https://nutribd.com/welcome#calc-bmi): Body Mass Index with WHO weight category.
+- [BMR Calculator](https://nutribd.com/welcome#calc-bmr): Basal Metabolic Rate using the Mifflin-St Jeor equation.
+- [TDEE Calculator](https://nutribd.com/welcome#calc-tdee): Total Daily Energy Expenditure from activity level.
+- [Body Fat Calculator](https://nutribd.com/welcome#calc-bodyfat): US Navy circumference-based body-fat percentage.
+- [Ideal Weight Calculator](https://nutribd.com/welcome#calc-idealweight): Healthy weight range for a given height.
+
+## Machine-readable
+
+- [Markdown homepage](https://nutribd.com/md/welcome): Plain-markdown version of the landing page for low-token ingestion.
+- [MCP Server Card](https://nutribd.com/.well-known/mcp/server-card.json): Model Context Protocol server description and tool list.
+- [MCP endpoint](https://nutribd.com/api/mcp): JSON-RPC endpoint exposing the calculators as MCP tools.
+- [Sitemap](https://nutribd.com/sitemap.xml): All indexable public URLs.
+- [Robots](https://nutribd.com/robots.txt): Crawl rules and content signals.
+
+## Optional
+
+- [Contact by email](mailto:nazmulsaw@gmail.com): Direct support address for NutriBD.
+- [WhatsApp coaching](https://wa.me/8801580845746): Paid one-to-one diet, workout and sleep coaching.

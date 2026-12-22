@@ -1,9 +1,9 @@
 "use client";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, SquarePlay } from "lucide-react";
 import type { TranslationVars } from "@/lib/i18n";
-import { formatDuration, splitDuration } from "@/lib/utils";
+import { formatDuration, splitDuration, youtubeSearchUrl } from "@/lib/utils";
 
 /** A planned exercise row that the user can tick off and adjust. */
 export type ChecklistExercise = {
@@ -97,15 +97,26 @@ export function ExerciseChecklistItem({
           aria-label={exercise.exerciseName}
         />
         <div className="min-w-0 flex-1">
-          <p
-            className={`truncate text-sm font-bold ${
-              exercise.selected
-                ? "text-foreground"
-                : "text-muted-foreground line-through"
-            }`}
+          <a
+            href={youtubeSearchUrl(exercise.exerciseName)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t("workout.today.watchOnYoutube", {
+              title: exercise.exerciseName,
+            })}
+            className="group inline-flex max-w-full items-center gap-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
-            {exercise.exerciseName}
-          </p>
+            <span
+              className={`truncate text-sm font-bold transition-colors group-hover:text-primary ${
+                exercise.selected
+                  ? "text-foreground"
+                  : "text-muted-foreground line-through"
+              }`}
+            >
+              {exercise.exerciseName}
+            </span>
+            <SquarePlay className="h-3.5 w-3.5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-primary" />
+          </a>
           <p className="text-[11px] text-muted-foreground">
             {t("workout.completion.plannedSets", {
               sets: exercise.sets,

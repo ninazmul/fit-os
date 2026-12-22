@@ -46,6 +46,13 @@ export function formatDuration(totalSeconds: number): string {
   return `${minutes}m ${seconds}s`;
 }
 
+/** Deep link that opens a YouTube search pre-filled with the given query. */
+export function youtubeSearchUrl(query: string): string {
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(
+    query.trim(),
+  )}`;
+}
+
 /** Returns the local date string (YYYY-MM-DD) resetting exactly at 12:00 AM midnight */
 export function getLocalDateString(date: Date = new Date()): string {
   const year = date.getFullYear();

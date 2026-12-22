@@ -1,0 +1,44 @@
+{
+  "name": "nutribd",
+  "title": "NutriBD",
+  "version": "3.7.0",
+  "description": "NutriBD is a free AI-powered fitness and nutrition platform. This MCP server exposes its free health calculators (BMI, BMR, TDEE) as callable tools.",
+  "endpoint": "https://nutribd.com/api/mcp",
+  "url": "https://nutribd.com/api/mcp",
+  "transport": "http",
+  "protocolVersion": "2025-06-18",
+  "documentation": "https://nutribd.com/llms.txt",
+  "homepage": "https://nutribd.com/",
+  "contact": {
+    "email": "nazmulsaw@gmail.com",
+    "url": "https://nutribd.com/contact"
+  },
+  "provider": {
+    "name": "RIZMEC",
+    "url": "https://rizmec.com"
+  },
+  "license": "MIT",
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "calculate_bmi",
+      "description": "Calculate Body Mass Index and its WHO weight category from height (cm) and weight (kg)."
+    },
+    {
+      "name": "calculate_bmr",
+      "description": "Calculate Basal Metabolic Rate with the Mifflin-St Jeor equation."
+    },
+    {
+      "name": "calculate_tdee",
+      "description": "Calculate Total Daily Energy Expenditure from BMR and a weekly activity level."
+    },
+    {
+      "name": "open_nutribd_calculator",
+      "description": "Return the NutriBD URL that deep-links to a specific free health calculator tab."
+    }
+  ]
+}

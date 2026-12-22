@@ -201,7 +201,11 @@ export default function LandingShell() {
       {/* ── Hero ─────────────────────────────────────────────────── */}
       <section className="relative mb-14 sm:mb-20">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
-          <Reveal className="space-y-5 sm:space-y-6">
+          {/* Hero is rendered directly in the server HTML with no entrance
+              animation: framer-motion reveals start at opacity 0 until JS
+              hydrates, which pushes Largest Contentful Paint several seconds
+              past First Contentful Paint. Below-the-fold sections keep Reveal. */}
+          <div className="space-y-5 sm:space-y-6">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary shadow-xs">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               <span>{t("landing.pill")}</span>
@@ -252,11 +256,11 @@ export default function LandingShell() {
                 </div>
               ))}
             </dl>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.12} className="relative">
+          <div className="relative">
             <Health3DVisuals />
-          </Reveal>
+          </div>
         </div>
       </section>
 
@@ -461,6 +465,24 @@ export default function LandingShell() {
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
               {t("landing.footer.aboutDonate")}
+            </Link>
+            <Link
+              href="/contact"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t("landing.footer.contact")}
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t("landing.footer.privacy")}
+            </Link>
+            <Link
+              href="/terms"
+              className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {t("landing.footer.terms")}
             </Link>
           </nav>
         </div>

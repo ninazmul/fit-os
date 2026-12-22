@@ -52,6 +52,27 @@ export const publicSeoPages = [
       "Learn about NutriBD's mission to provide 100% free AI fitness and nutrition intelligence for Bangladesh and worldwide. Support our development and servers.",
     priority: 0.8,
   },
+  {
+    path: "/contact",
+    title: "Contact NutriBD | Support & Coaching",
+    description:
+      "Contact the NutriBD team by email or WhatsApp for support, feedback, bug reports and personal 1-on-1 diet, workout and sleep coaching.",
+    priority: 0.7,
+  },
+  {
+    path: "/privacy",
+    title: "Privacy Policy | NutriBD",
+    description:
+      "How NutriBD collects, uses and protects your health and account data, which third-party processors are used, and the rights you have over your information.",
+    priority: 0.5,
+  },
+  {
+    path: "/terms",
+    title: "Terms of Service | NutriBD",
+    description:
+      "The terms for using NutriBD, acceptable use, the medical disclaimer and the limits of the free AI fitness and nutrition service.",
+    priority: 0.5,
+  },
 ] as const;
 
 export function buildPublicPageMetadata(
