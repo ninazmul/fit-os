@@ -326,8 +326,20 @@ export default function DashboardPage() {
     }
   };
 
-  if (loading || !data) {
+  if (loading) {
     return <DashboardSkeleton />;
+  }
+
+  if (!data) {
+    return (
+      <EmptyState
+        icon={RotateCcw}
+        title={t("dashboard.loadError.title")}
+        description={t("dashboard.loadError.description")}
+        actionText={t("dashboard.loadError.retry")}
+        onAction={() => fetchDashboard(true)}
+      />
+    );
   }
 
   if (data.needsOnboarding) {

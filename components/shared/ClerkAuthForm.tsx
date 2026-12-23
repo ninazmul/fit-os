@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { SignIn, SignUp, useAuth } from "@clerk/nextjs";
+import { useRouter } from "next/navigation";
 import { authAppearance } from "@/app/(auth)/authAppearance";
 import Loading from "@/app/(auth)/loading";
 
@@ -10,13 +12,14 @@ type ClerkAuthFormProps = {
 
 export default function ClerkAuthForm({ mode }: ClerkAuthFormProps) {
   const { isLoaded, isSignedIn } = useAuth();
+  const router = useRouter();
 
-  if (!isLoaded) {
+  useEffect(() => {
+    if (isLoaded && isSignedIn) router.replace("/");
+  }, [isLoaded, isSignedIn, router]);
+
+  if (!isLoaded || isSignedIn) {
     return <Loading />;
-  }
-
-  if (isSignedIn) {
-    return null;
   }
 
   return mode === "sign-in" ? (

@@ -6,6 +6,11 @@ export const dashboardEn: Record<string, string> = {
   "dashboard.onboarding.description":
     "Please complete your profile onboarding to access your dashboard.",
   "dashboard.onboarding.start": "Start Onboarding",
+  // Dashboard loading
+  "dashboard.loadError.title": "Couldn't load your dashboard",
+  "dashboard.loadError.description":
+    "Check your connection and try loading your dashboard again.",
+  "dashboard.loadError.retry": "Try Again",
   // Page header
   "dashboard.header.titleToday": "Today's Nutrition",
   "dashboard.header.titleOther": "Nutrition · {day}",
@@ -63,6 +68,11 @@ export const dashboardBn: Record<string, string> = {
   "dashboard.onboarding.description":
     "আপনার ড্যাশবোর্ড ব্যবহার করতে অনুগ্রহ করে প্রোফাইল অনবোর্ডিং সম্পন্ন করুন।",
   "dashboard.onboarding.start": "অনবোর্ডিং শুরু করুন",
+  // Dashboard loading
+  "dashboard.loadError.title": "ড্যাশবোর্ড লোড করা যায়নি",
+  "dashboard.loadError.description":
+    "আপনার ইন্টারনেট সংযোগ পরীক্ষা করে আবার ড্যাশবোর্ড লোড করুন।",
+  "dashboard.loadError.retry": "আবার চেষ্টা করুন",
   // Page header
   "dashboard.header.titleToday": "আজকের পুষ্টি",
   "dashboard.header.titleOther": "পুষ্টি · {day}",
